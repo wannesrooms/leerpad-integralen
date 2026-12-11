@@ -1,0 +1,17 @@
+$root = "C:\Users\Wannes Rooms\PycharmProjects\leerpad"
+$out  = Join-Path $root "overzicht.txt"
+$skip = '\\(\.venv|venv|\.idea|\.git|__pycache__|\.pytest_cache)(\\|$)'
+$ext  = '.py','.json','.ini','.txt','.md','.toml','.cfg'
+
+$all   = Get-ChildItem $root -Recurse -Force | Where-Object { $_.FullName -notmatch $skip -and $_.Name -ne 'overzicht.txt' } | Sort-Object FullName
+$files = $all | Where-Object { -not $_.PSIsContainer -and $_.Extension -in $ext }
+
+& {
+  "=== MAPPENSTRUCTUUR ($(Get-Date -Format 'yyyy-MM-dd HH:mm')) ==="
+  $all | ForEach-Object { $rel = $_.FullName.Substring($root.Length + 1); if ($_.PSIsContainer) { "$rel\" } else { $rel } }
+  foreach ($f in $files) {
+    ""
+    "=== $($f.FullName.Substring($root.Length + 1)) ==="
+    Get-Content $f.FullName -Raw -Encoding UTF8
+  }
+} | Set-Content $out -Encoding UTF8

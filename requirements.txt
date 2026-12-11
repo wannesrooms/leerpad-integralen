@@ -1,0 +1,8 @@
+pytest>=8
+sympy==1.14.0
+# nodig voor sympy.parsing.latex.parse_latex; sympy vraagt precies versie 4.11
+antlr4-python3-runtime==4.11.1
+streamlit>=1.50  # st.container(horizontal=True) voor de rekenknoppen
+# online databank (Postgres, bv. Neon); lokaal met SQLite niet nodig, maar mag erbij
+psycopg[binary]>=3.2
+psycopg-pool>=3.2

@@ -1,0 +1,1 @@
+"""Het model van het leerpad: alle logica, zonder Streamlit."""

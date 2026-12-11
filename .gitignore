@@ -1,0 +1,18 @@
+# Geheimen: NOOIT op GitHub (wachtwoorden, URL van de databank)
+.streamlit/secrets.toml
+
+# Lokale resultaten van leerlingen en reservekopieën
+data/resultaten.sqlite
+data/resultaten.sqlite-*
+*.bak
+
+# Python, PyCharm en tests
+__pycache__/
+*.pyc
+.venv/
+venv/
+.idea/
+.pytest_cache/
+
+# Het overzicht voor Claude (bevat de hele code nog eens)
+overzicht.txt

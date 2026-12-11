@@ -1,0 +1,79 @@
+{
+  "questions": [
+    {
+      "id": "eigen-001",
+      "integral": "\\int x\\,dx",
+      "difficulty": 1,
+      "skill": "full_solution",
+      "target_methods": [
+        "grondintegralen"
+      ],
+      "author": "Wannes",
+      "status": "goedgekeurd",
+      "steps": [
+        {
+          "kind": "method",
+          "prompt": "Welke methode is hier het meest geschikt?",
+          "accepted": [
+            {
+              "method": "grondintegralen",
+              "quality": 1.0
+            }
+          ],
+          "hints": [
+            {
+              "text": "Komaan Aster je kan het!",
+              "penalty": 0.2
+            }
+          ]
+        },
+        {
+          "kind": "expression",
+          "prompt": "Geef een primitieve.",
+          "expected": "\\frac{x^2}{2}",
+          "hints": [
+            {
+              "text": "Komaaaaaan gurliepop!",
+              "penalty": 0.2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eigen-002",
+      "integral": "\\int 1\\,dx",
+      "difficulty": 1,
+      "skill": "full_solution",
+      "target_methods": [
+        "grondintegralen"
+      ],
+      "author": "Wannes",
+      "status": "goedgekeurd",
+      "steps": [
+        {
+          "kind": "method",
+          "prompt": "Welke methode is hier het meest geschikt?",
+          "accepted": [
+            {
+              "method": "grondintegralen",
+              "quality": 1.0
+            }
+          ],
+          "hints": []
+        },
+        {
+          "kind": "expression",
+          "prompt": "Geef een primitieve.",
+          "expected": "x",
+          "hints": [
+            {
+              "text": "KOMAAN ASTER PROBEER NA TE DENKEN: WAT MOET JE AFLEIDEN OM 1 TE KRIJGEN???? JE KAN HEEETTTTT",
+              "penalty": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

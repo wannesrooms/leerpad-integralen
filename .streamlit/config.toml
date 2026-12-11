@@ -1,0 +1,14 @@
+# Uitzicht van de app (geldt voor app.py, beheer.py en leraar.py).
+# Kleuren kun je hier vrij aanpassen; Streamlit herlaadt ze bij een herstart.
+# Pas dan ook de kopbalk en de badges aan bovenaan ui/theme.py (zelfde kleuren).
+[theme]
+base = "light"
+primaryColor = "#0F766E"            # petrol/teal: knoppen, schuifbalken, accenten
+backgroundColor = "#F6F8F7"
+secondaryBackgroundColor = "#E7F0EE" # zijbalk en invoervelden
+textColor = "#14302C"
+font = "sans serif"
+baseRadius = "0.75rem"
+
+[server]
+runOnSave = true

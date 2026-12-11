@@ -1,0 +1,396 @@
+{
+  "id": "toolbox",
+  "name": "Toolbox methoden",
+  "children": [
+    {
+      "id": "algemeen",
+      "name": "Algemene technieken (altijd eerst checken)",
+      "children": [
+        {
+          "id": "herschrijven",
+          "name": "Herschrijven en vereenvoudigen",
+          "aliases": [
+            "vereenvoudigen",
+            "uitwerken",
+            "haakjes uitwerken",
+            "breuk splitsen in termen"
+          ],
+          "when_to_use": "Werk haakjes uit, deel elke term van de teller door de noemer of pas een rekenregel toe (machten, logaritmen) tot je een bekende vorm ziet.",
+          "example_latex": "\\int \\frac{x^2+1}{x}\\,dx"
+        },
+        {
+          "id": "grondintegralen",
+          "name": "Grondintegraal herkennen",
+          "aliases": [
+            "grondintegraal",
+            "standaardintegraal",
+            "basisintegraal",
+            "onmiddellijke integraal"
+          ],
+          "when_to_use": "Staat er al (een veelvoud van) een integraal uit je tabel met grondintegralen?",
+          "example_latex": "\\int \\frac{1}{1+x^2}\\,dx"
+        },
+        {
+          "id": "lineariteit",
+          "name": "Opsplitsen in een som van integralen",
+          "aliases": [
+            "lineariteit",
+            "splitsen",
+            "som opsplitsen",
+            "constante buiten brengen"
+          ],
+          "when_to_use": "Is de integrand een som of verschil? Splits de integraal in stukken en breng constante factoren buiten de integraal.",
+          "example_latex": "\\int (3x^2 - \\cos x)\\,dx"
+        },
+        {
+          "id": "substitutie-afgeleide",
+          "name": "Substitutie t = f(x): de afgeleide staat erbij",
+          "aliases": [
+            "substitutie",
+            "substitutiemethode",
+            "afgeleide herkennen",
+            "afgeleide van iets anders",
+            "f'/f",
+            "logaritmische afgeleide",
+            "t = noemer",
+            "kettingregel omgekeerd"
+          ],
+          "when_to_use": "Een deel f(x) van de integrand komt voor samen met (een veelvoud van) f'(x). Stel t = f(x), dan is dt = f'(x) dx. Speciaal geval: f'(x)/f(x) geeft ln|f(x)|.",
+          "example_latex": "\\int 2x\\cos(x^2)\\,dx"
+        },
+        {
+          "id": "lineaire-substitutie",
+          "name": "Lineaire substitutie t = ax + b",
+          "aliases": [
+            "t = ax + b",
+            "lineaire substitutie",
+            "a/(x - b)"
+          ],
+          "when_to_use": "Een bekende functie van ax + b in plaats van x, bv. 1/(x - 3), (2x + 1)^5, sin(3x) of √(ax + b). Stel t = ax + b, dan is dx = dt/a.",
+          "example_latex": "\\int \\frac{5}{x-3}\\,dx"
+        },
+        {
+          "id": "kwadraat-afsplitsen",
+          "name": "Kwadraat afsplitsen: ax² + bx + c als (x + p)² + q schrijven",
+          "aliases": [
+            "kwadraat aanvullen",
+            "volkomen kwadraat",
+            "kwadraat afsplitsen"
+          ],
+          "when_to_use": "Een kwadratische uitdrukking zonder handige nulpunten. In de noemer leidt dit naar bgtan, onder een wortel naar een goniometrische substitutie.",
+          "example_latex": "\\int \\frac{1}{x^2+2x+5}\\,dx",
+          "related": [
+            "lineaire-substitutie",
+            "x-is-sin",
+            "x-is-tan"
+          ]
+        },
+        {
+          "id": "partiele-integratie",
+          "name": "Partiële integratie",
+          "aliases": [
+            "PI",
+            "P.I.",
+            "partieel integreren",
+            "integratie per delen"
+          ],
+          "when_to_use": "Product van twee functies: één ervan kan je integreren, de andere wordt eenvoudiger door af te leiden.",
+          "example_latex": "\\int x e^x\\,dx"
+        },
+        {
+          "id": "partiele-integratie-factor-1",
+          "name": "Partiële integratie met factor 1",
+          "aliases": [
+            "maal 1",
+            "1 · f(x)",
+            "ln x integreren",
+            "bgtan x integreren"
+          ],
+          "when_to_use": "Eén functie die je wel kan afleiden maar niet rechtstreeks integreren, zoals ln x, bgtan x of bgsin x. Schrijf ze als 1 · f(x), integreer de 1 en leid f(x) af.",
+          "example_latex": "\\int \\ln x\\,dx",
+          "related": [
+            "partiele-integratie"
+          ]
+        },
+        {
+          "id": "dubbele-partiele-integratie",
+          "name": "Twee keer partiële integratie en oplossen naar I",
+          "aliases": [
+            "dubbele partiële integratie",
+            "cyclische partiële integratie",
+            "terugkeren naar I"
+          ],
+          "when_to_use": "Beide functies blijven 'van dezelfde soort' bij afleiden en integreren (bv. e^x · sin x). Na twee keer partiële integratie staat de oorspronkelijke integraal I aan beide kanten: los op naar I.",
+          "example_latex": "\\int e^x\\sin x\\,dx",
+          "related": [
+            "partiele-integratie"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goniometrisch",
+      "name": "Goniometrische functies",
+      "aliases": [
+        "goniometrie",
+        "sinus en cosinus"
+      ],
+      "children": [
+        {
+          "id": "grondformule",
+          "name": "Grondformule sin²x + cos²x = 1",
+          "aliases": [
+            "grondformule",
+            "hoofdformule",
+            "sin² + cos² = 1"
+          ],
+          "when_to_use": "Schrijf sin²x als 1 - cos²x (of omgekeerd) zodat er maar één soort functie overblijft. Meestal gevolgd door een substitutie.",
+          "example_latex": "\\int \\cos^3 x\\,dx",
+          "related": [
+            "substitutie-afgeleide"
+          ]
+        },
+        {
+          "id": "simpson",
+          "name": "Formules van Simpson (product naar som)",
+          "aliases": [
+            "simpson",
+            "product naar som",
+            "productformules"
+          ],
+          "when_to_use": "Product van sinussen en cosinussen met verschillende hoeken, bv. sin(2x) · cos(3x): schrijf het product als een som.",
+          "example_latex": "\\int \\sin(2x)\\cos(3x)\\,dx"
+        },
+        {
+          "id": "oneven-macht-sin-cos",
+          "name": "Oneven macht van sin x of cos x: grondformule + substitutie",
+          "aliases": [
+            "oneven macht",
+            "sin x afzonderen",
+            "cos x afzonderen",
+            "t = cos x",
+            "t = sin x"
+          ],
+          "when_to_use": "sin x staat tot een oneven macht? Hou één factor sin x apart, schrijf de rest met de grondformule in cos x en stel t = cos x (dt = -sin x dx). Bij een oneven macht van cos x: analoog met t = sin x.",
+          "example_latex": "\\int \\sin^3 x\\,dx",
+          "related": [
+            "grondformule",
+            "substitutie-afgeleide"
+          ]
+        },
+        {
+          "id": "carnot",
+          "name": "Formules van Carnot (graad verlagen)",
+          "aliases": [
+            "carnot",
+            "graad verlagen",
+            "verdubbelingsformules"
+          ],
+          "when_to_use": "Even machten van sin x of cos x in de teller: sin²x = (1 - cos 2x)/2 en cos²x = (1 + cos 2x)/2.",
+          "example_latex": "\\int \\sin^2 x\\,dx"
+        },
+        {
+          "id": "tan-cot-formules",
+          "name": "Formules 1 + tan²x = 1/cos²x en 1 + cot²x = 1/sin²x",
+          "aliases": [
+            "1 + tan²x",
+            "1 + cot²x",
+            "tan-formule",
+            "cot-formule",
+            "tan en cot formules"
+          ],
+          "when_to_use": "Even machten van sin x of cos x in de noemer. Schrijf bv. 1/cos⁴x = (1 + tan²x) · 1/cos²x en stel t = tan x, want dt = dx/cos²x.",
+          "example_latex": "\\int \\frac{1}{\\cos^4 x}\\,dx",
+          "related": [
+            "t-is-tan-x"
+          ]
+        },
+        {
+          "id": "t-is-tan-x",
+          "name": "Substitutie t = tan x",
+          "aliases": [
+            "t = tan x",
+            "t=tanx"
+          ],
+          "when_to_use": "Er komen enkel tangensen voor (eventueel met machten), of een uitdrukking in sin²x, cos²x en sin x cos x. Dan is dx = dt/(1 + t²).",
+          "example_latex": "\\int \\tan^3 x\\,dx"
+        },
+        {
+          "id": "t-formules",
+          "name": "t-formules: substitutie t = tan(x/2)",
+          "aliases": [
+            "t = tan(x/2)",
+            "universele substitutie",
+            "halve hoek"
+          ],
+          "when_to_use": "Rationale functie in sin x en cos x waarbij niets eenvoudigers lukt: sin x = 2t/(1 + t²), cos x = (1 - t²)/(1 + t²), dx = 2 dt/(1 + t²). Je krijgt een rationale functie in t.",
+          "example_latex": "\\int \\frac{1}{1+\\cos x}\\,dx",
+          "related": [
+            "partieelbreuken"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rationaal",
+      "name": "Rationale functies T(x)/N(x)",
+      "aliases": [
+        "breuken",
+        "T(x)/N(x)"
+      ],
+      "children": [
+        {
+          "id": "euclidische-deling",
+          "name": "Euclidische deling",
+          "aliases": [
+            "staartdeling",
+            "polynoomdeling",
+            "deling"
+          ],
+          "when_to_use": "Graad van de teller ≥ graad van de noemer: deel eerst, T/N = Q + R/N.",
+          "example_latex": "\\int \\frac{x^3+1}{x-1}\\,dx",
+          "related": [
+            "partieelbreuken"
+          ]
+        },
+        {
+          "id": "partieelbreuken",
+          "name": "Splitsen in partieelbreuken (enkelvoudige factoren)",
+          "aliases": [
+            "partieelbreuken",
+            "breuksplitsing",
+            "breuken splitsen",
+            "partiële breuken"
+          ],
+          "when_to_use": "De noemer valt uiteen in verschillende factoren van de eerste graad: schrijf als A/(x - a) + B/(x - b) + ... en bepaal A, B, ... Elke term geeft daarna een ln.",
+          "example_latex": "\\int \\frac{1}{x^2-1}\\,dx",
+          "related": [
+            "lineaire-substitutie"
+          ]
+        },
+        {
+          "id": "partieelbreuken-herhaald",
+          "name": "Splitsen in partieelbreuken (herhaalde factoren)",
+          "aliases": [
+            "meervoudige nulpunten",
+            "dubbele factor",
+            "(x - a)²"
+          ],
+          "when_to_use": "Een factor komt meer dan één keer voor, bv. (x - 1)²: voorzie een term per macht, A/(x - 1) + B/(x - 1)².",
+          "example_latex": "\\int \\frac{1}{x(x-1)^2}\\,dx",
+          "related": [
+            "partieelbreuken"
+          ]
+        },
+        {
+          "id": "partieelbreuken-kwadratisch",
+          "name": "Splitsen in partieelbreuken (kwadratische factor zonder nulpunten)",
+          "aliases": [
+            "kwadratische factor",
+            "Bx + C",
+            "x² + 1 in de noemer",
+            "irreduciebele factor"
+          ],
+          "when_to_use": "De noemer bevat een kwadratische factor zonder reële nulpunten, bv. x(x² + 1): schrijf A/x + (Bx + C)/(x² + 1). De tweede term geeft daarna ln en/of bgtan.",
+          "example_latex": "\\int \\frac{1}{x(x^2+1)}\\,dx",
+          "related": [
+            "partieelbreuken",
+            "teller-afgeleide-noemer",
+            "kwadraat-afsplitsen"
+          ]
+        },
+        {
+          "id": "teller-afgeleide-noemer",
+          "name": "Teller opsplitsen: afgeleide van de noemer + rest",
+          "aliases": [
+            "afgeleide noemer in teller",
+            "teller als afgeleide van de noemer"
+          ],
+          "when_to_use": "(ax + b)/(cx² + dx + e) met een noemer zonder nulpunten: schrijf de teller als k · (afgeleide van de noemer) + constante. Het eerste deel geeft ln, het tweede bgtan na kwadraat afsplitsen.",
+          "example_latex": "\\int \\frac{x+3}{x^2+2x+5}\\,dx",
+          "related": [
+            "substitutie-afgeleide",
+            "kwadraat-afsplitsen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "irrationaal",
+      "name": "Irrationale functies (wortels)",
+      "aliases": [
+        "wortels",
+        "vierkantswortel"
+      ],
+      "children": [
+        {
+          "id": "t-is-radicand",
+          "name": "Substitutie t = wat onder de wortel staat",
+          "aliases": [
+            "radicand",
+            "t = binnenste van de wortel",
+            "onder de wortel"
+          ],
+          "when_to_use": "Stel t gelijk aan de uitdrukking onder de wortel als de rest van de integrand zich makkelijk in t laat schrijven, bv. x · √(x + 1) (dan is x = t - 1) of x · √(x² + 1) (dan is dt = 2x dx).",
+          "example_latex": "\\int x\\sqrt{x+1}\\,dx",
+          "related": [
+            "substitutie-afgeleide"
+          ]
+        },
+        {
+          "id": "t-is-wortel",
+          "name": "Substitutie t = √(…): de hele wortel als nieuwe veranderlijke",
+          "aliases": [
+            "t = wortel",
+            "wortel substitueren",
+            "t = √"
+          ],
+          "when_to_use": "Neem de hele wortel als t en schrijf x en dx in functie van t. Probeer dit kort, bv. bij √(ax + b) of √(e^x - 1).",
+          "example_latex": "\\int \\frac{1}{1+\\sqrt{x}}\\,dx"
+        },
+        {
+          "id": "x-is-sin",
+          "name": "Goniometrische substitutie x = a · sin t (bij √(a² - x²))",
+          "aliases": [
+            "x = a sin t",
+            "sinussubstitutie",
+            "x = √a sin t"
+          ],
+          "when_to_use": "Er staat √(a² - x²): met x = a · sin t wordt dit a · cos t.",
+          "example_latex": "\\int \\sqrt{4-x^2}\\,dx",
+          "related": [
+            "kwadraat-afsplitsen"
+          ]
+        },
+        {
+          "id": "x-is-tan",
+          "name": "Goniometrische substitutie x = a · tan t (bij √(a² + x²))",
+          "aliases": [
+            "x = a tan t",
+            "tangenssubstitutie",
+            "x = √a tan t"
+          ],
+          "when_to_use": "Er staat √(a² + x²): met x = a · tan t wordt dit a/cos t.",
+          "example_latex": "\\int \\frac{1}{\\sqrt{1+x^2}}\\,dx",
+          "related": [
+            "kwadraat-afsplitsen"
+          ]
+        },
+        {
+          "id": "x-is-sec",
+          "name": "Goniometrische substitutie x = a/cos t (bij √(x² - a²))",
+          "aliases": [
+            "x = a/cos t",
+            "x = a sec t",
+            "secanssubstitutie"
+          ],
+          "when_to_use": "Er staat √(x² - a²): met x = a/cos t wordt dit a · tan t.",
+          "example_latex": "\\int \\frac{1}{\\sqrt{x^2-9}}\\,dx",
+          "related": [
+            "kwadraat-afsplitsen"
+          ]
+        }
+      ]
+    }
+  ]
+}
