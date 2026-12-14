@@ -3,11 +3,12 @@
 Waarom? Op Streamlit Community Cloud is de schijf tijdelijk: bij elke herstart of push
 is data/resultaten.sqlite weer leeg. Een databank op een andere server blijft bestaan.
 
-Dezelfde drie interfaces als de SQLite-versie (Repository-patroon), dus de rest van de
+Dezelfde interfaces als de SQLite-versie (Repository-patroon), dus de rest van de
 app merkt het verschil niet:
 - PostgresAttemptRepository  (AttemptRepository: pogingen en gestarte leerlingen)
 - PostgresQuizRepository     (QuizRepository: de quizzen van de leraren)
 - PostgresQuestionStore      (OwnQuestionRepository: eigen vragen van leraren)
+- PostgresTeacherRepository  (TeacherRepository: geregistreerde leraren, enkel een hash van de pincode)
 
 PostgresDatabase houdt een kleine pool van open verbindingen bij: een nieuwe verbinding
 over het internet kost een paar honderd milliseconden, een verbinding uit de pool niets.
@@ -25,6 +26,7 @@ from typing import Any
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
+from model.accounts import TeacherRecord, TeacherRepository
 from model.learner import Attempt, AttemptRepository
 from model.questions import Evaluation, Mistake, MistakeKind, OwnQuestionRepository, Response, Verdict
 from model.quiz import Quiz, QuizRepository
@@ -67,6 +69,16 @@ CREATE TABLE IF NOT EXISTS own_questions (
     id     TEXT PRIMARY KEY,
     record JSONB NOT NULL,
     added  TIMESTAMP NOT NULL
+);
+-- migratie (leraaraccounts): bij elke wijziging krijgt 'changed' een nieuw volgnummer,
+-- zodat version() ook een bewerkte vraag opmerkt. Bestaande databanken krijgen de kolom erbij.
+ALTER TABLE own_questions ADD COLUMN IF NOT EXISTS changed BIGINT NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS teachers (
+    username TEXT PRIMARY KEY,
+    name     TEXT NOT NULL,
+    pin_hash TEXT NOT NULL,
+    salt     TEXT NOT NULL,
+    created  TIMESTAMP NOT NULL
 );
 """
 
@@ -217,8 +229,10 @@ class PostgresQuestionStore(OwnQuestionRepository):
             if self._cached and time.monotonic() - self._cached[0] < self.CACHE_SECONDS:
                 return self._cached[1]
         with self._db.connection() as db:
-            count, last = db.execute("SELECT COUNT(*), COALESCE(MAX(seq), 0) FROM own_questions").fetchone()
-        # Bijvoegen verhoogt MAX(seq), verwijderen verlaagt COUNT: elke wijziging geeft een ander getal.
+            count, last = db.execute("SELECT COUNT(*), COALESCE(GREATEST(MAX(seq), MAX(changed)), 0) "
+                                     "FROM own_questions").fetchone()
+        # Bijvoegen verhoogt MAX(seq), bewerken MAX(changed) (zelfde teller), verwijderen
+        # verlaagt COUNT: elke wijziging geeft een ander getal.
         version = int(last) * 1_000_000 + int(count)
         with self._lock:
             self._cached = (time.monotonic(), version)
@@ -238,6 +252,16 @@ class PostgresQuestionStore(OwnQuestionRepository):
             raise ValueError(f"De id '{record['id']}' bestaat al.")
         self._forget_version()
 
+    def update(self, record: dict[str, Any]) -> None:
+        with self._db.connection() as db:
+            updated = db.execute(
+                "UPDATE own_questions SET record = %s, "
+                "changed = nextval(pg_get_serial_sequence('own_questions', 'seq')) WHERE id = %s",
+                (Jsonb(record), record["id"])).rowcount
+        if not updated:
+            raise KeyError(record["id"])
+        self._forget_version()
+
     def delete(self, question_id: str) -> None:
         with self._db.connection() as db:
             db.execute("DELETE FROM own_questions WHERE id = %s", (question_id,))
@@ -246,6 +270,41 @@ class PostgresQuestionStore(OwnQuestionRepository):
     def _forget_version(self) -> None:
         with self._lock:
             self._cached = None
+
+
+class PostgresTeacherRepository(TeacherRepository):
+    _COLUMNS = "username, name, pin_hash, salt, created"
+
+    def __init__(self, database: PostgresDatabase) -> None:
+        self._db = database
+
+    def add(self, record: TeacherRecord) -> None:
+        with self._db.connection() as db:
+            inserted = db.execute(
+                f"INSERT INTO teachers ({self._COLUMNS}) VALUES (%s, %s, %s, %s, %s) "
+                "ON CONFLICT (username) DO NOTHING",
+                (record.username, record.name, record.pin_hash, record.salt, record.created)).rowcount
+        if not inserted:
+            raise ValueError(f"'{record.name}' bestaat al.")
+
+    def get(self, username: str) -> TeacherRecord | None:
+        with self._db.connection() as db:
+            row = db.execute(f"SELECT {self._COLUMNS} FROM teachers WHERE username = %s",
+                             (username,)).fetchone()
+        return TeacherRecord(*row) if row else None
+
+    def all(self) -> list[TeacherRecord]:
+        with self._db.connection() as db:
+            rows = db.execute(f"SELECT {self._COLUMNS} FROM teachers ORDER BY username").fetchall()
+        return [TeacherRecord(*row) for row in rows]
+
+    def update(self, record: TeacherRecord) -> None:
+        with self._db.connection() as db:
+            changed = db.execute("UPDATE teachers SET name = %s, pin_hash = %s, salt = %s "
+                                 "WHERE username = %s",
+                                 (record.name, record.pin_hash, record.salt, record.username)).rowcount
+        if not changed:
+            raise KeyError(record.username)
 
 
 def _as_dict(value: Any) -> dict[str, Any]:

@@ -1,6 +1,5 @@
 """Rooktests voor het lerarenscherm (leraar.py) en de samenwerking met app.py."""
 
-import os
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -19,11 +18,13 @@ def by_label(widgets, label):
 
 
 def teacher_app(code):
-    teacher = AppTest.from_file(str(ROOT / "leraar.py"), default_timeout=TIMEOUT).run()
+    teacher = AppTest.from_file(str(ROOT / "leraar.py"), default_timeout=TIMEOUT)
+    teacher.secrets["leraar"] = {"wachtwoord": "voor-leraren"}
+    teacher.secrets["beheerder"] = {"wachtwoord": "enkel-ik"}
+    teacher.run()
     assert not teacher.exception
-    if password := os.environ.get("LEERPAD_LERAAR_WACHTWOORD"):  # zoals online: eerst inloggen
-        teacher.text_input[0].set_value(password)
-        teacher.button[0].click().run()
+    teacher.text_input[0].set_value("enkel-ik")           # zoals online: als beheerder inloggen
+    teacher.button[0].click().run()
     teacher.sidebar.text_input[0].set_value(code).run()
     assert not teacher.exception
     return teacher

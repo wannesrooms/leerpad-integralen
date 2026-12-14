@@ -13,8 +13,9 @@ from storage.factory import (
 from storage.json_question_store import JsonQuestionStore
 from storage.sqlite_quiz_repository import SqliteQuizRepository
 from storage.sqlite_repository import SqliteAttemptRepository
+from storage.sqlite_teacher_repository import SqliteTeacherRepository
 
 __all__ = [
-    "SqliteAttemptRepository", "SqliteQuizRepository", "JsonQuestionStore",
+    "SqliteAttemptRepository", "SqliteQuizRepository", "JsonQuestionStore", "SqliteTeacherRepository",
     "StorageFactory", "SqliteStorageFactory", "PostgresStorageFactory", "choose_factory",
 ]

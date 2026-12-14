@@ -3,6 +3,8 @@
 Leerlingkant: oefenen, met of zonder klascode. Lerarenkant (stap 6): een quiz
 klaarzetten per klascode (filters op geziene methoden, focus, niveau, ...),
 eigen vragen toevoegen, en het live klasoverzicht.
+Leraaraccounts (stap 8): elke eigen vraag heeft een eigenaar en een status; een leraar
+beheert enkel de eigen vragen, de beheerder controleert en mag alles.
 """
 
 from __future__ import annotations
@@ -21,7 +23,15 @@ from model.engine import EndlessStrategy, QuizSession, StrategyDeps, StrategyFac
 from model.learner import AttemptRepository, InMemoryAttemptRepository, ResultRecorder, StudentProfile
 from model.mathexpr import ExpressionError, SympyExpression, check_answer
 from model.methods import MethodCatalog, load_catalog
-from model.questions import ExpressionStep, OwnQuestionRepository, Question
+from model.accounts import Teacher
+from model.questions import (
+    ExpressionStep,
+    OwnQuestion,
+    OwnQuestionRepository,
+    Question,
+    ReviewStatus,
+    migrate_record,
+)
 from model.quiz import InMemoryQuizRepository, Quiz, QuizRepository
 from service.own_questions import OwnQuestionDraft, next_own_id
 from storage.json_question_store import JsonQuestionStore
@@ -59,7 +69,8 @@ class QuizService:
         self._importer = JsonImporter(BuildContext(catalog, SympyExpression.from_latex))
         self._lock = threading.Lock()
         self._own_version: int | None = None
-        self._own: tuple[Question, ...] = ()
+        self._own: tuple[Question, ...] = ()          # eigen vragen die in quizzen mogen
+        self._own_all: tuple[OwnQuestion, ...] = ()   # alle eigen vragen, ook archief
         self._rebuild_pools()
 
     @classmethod
@@ -77,7 +88,9 @@ class QuizService:
         questions = JsonImporter(context).load(folder / "questions.json")
         if own_store is None:
             own_store = JsonQuestionStore(folder / OWN_QUESTIONS)
-        return cls(catalog, questions, repository, quizzes, own_store)
+        service = cls(catalog, questions, repository, quizzes, own_store)
+        service.migrate_own_questions()  # oude eigen vragen: eigenaar, status, archief
+        return service
 
     # ---------- vragen en methoden ----------
     def catalog(self) -> MethodCatalog:
@@ -151,37 +164,77 @@ class QuizService:
         return ClassOverview(self._catalog).build(
             self._repository.attempts(code), self._repository.students(code), now)
 
-    def clear_class(self, class_code: str) -> None:
+    def clear_class(self, class_code: str, teacher: Teacher | None = None) -> None:
+        self._require_class(class_code, teacher)
         self._repository.clear(self.normalize_class_code(class_code))
 
     # ---------- lerarenkant: quizzen ----------
+    # Elke quiz heeft een eigenaar. teacher None = geen controle (scripts en tests).
     def quiz(self, class_code: str) -> Quiz | None:
         return self._quizzes.by_code(self.normalize_class_code(class_code))
 
-    def quizzes(self) -> list[Quiz]:
-        return self._quizzes.all()
+    def quizzes(self, teacher: Teacher | None = None) -> list[Quiz]:
+        """Alle quizzen, of enkel die van deze leraar (beheerder: alle)."""
+        return [q for q in self._quizzes.all() if teacher is None or teacher.can_manage(q.owner)]
 
-    def save_quiz(self, quiz: Quiz) -> Quiz:
-        """Bewaart de quiz (onder de genormaliseerde klascode) en geeft hem terug."""
+    def can_manage_class(self, class_code: str, teacher: Teacher) -> bool:
+        """Mag deze leraar de quiz en het overzicht van deze klascode zien en wijzigen?
+
+        Een klascode zonder quiz (vrij oefenen) is van niemand: iedereen mag erbij.
+        """
+        quiz = self.quiz(class_code)
+        return quiz is None or teacher.can_manage(quiz.owner)
+
+    def class_owner(self, class_code: str) -> str:
+        quiz = self.quiz(class_code)
+        return quiz.owner if quiz else ""
+
+    def save_quiz(self, quiz: Quiz, teacher: Teacher | None = None) -> Quiz:
+        """Bewaart de quiz (onder de genormaliseerde klascode) en geeft hem terug.
+
+        Een nieuwe quiz wordt van de leraar die hem maakt; een bestaande blijft van haar
+        eigenaar. Een klascode van een andere leraar: PermissionError.
+        """
         code = self.normalize_class_code(quiz.code)
         if code == PRACTICE.upper() or code == PRACTICE:
             raise ValueError("Kies een klascode, bv. 6WEA.")
         for method_id in (*(quiz.seen_methods or ()), *quiz.focus_methods):
             if method_id not in self._catalog:
                 raise ValueError(f"Onbekende methode '{method_id}'.")
-        quiz = quiz.with_changes(code=code)
+        existing = self.quiz(code)
+        owner = quiz.owner
+        if teacher is not None:
+            self._require_class(code, teacher)
+            owner = existing.owner if existing else teacher.username
+        quiz = quiz.with_changes(code=code, owner=owner)
         self._quizzes.save(quiz)
         return quiz
 
-    def copy_quiz(self, from_code: str, to_code: str) -> Quiz:
+    def copy_quiz(self, from_code: str, to_code: str, teacher: Teacher | None = None) -> Quiz:
         """Neemt de instellingen van een andere klas over (bv. dezelfde toets voor 6WEB)."""
         source = self.quiz(from_code)
-        if source is None:
+        if source is None or (teacher is not None and not teacher.can_manage(source.owner)):
             raise ValueError(f"Geen quiz met klascode {from_code}.")
-        return self.save_quiz(source.with_changes(code=to_code))
+        target = self.quiz(to_code)
+        owner = target.owner if target else (teacher.username if teacher else source.owner)
+        return self.save_quiz(source.with_changes(code=to_code, owner=owner), teacher)
 
-    def delete_quiz(self, class_code: str) -> None:
+    def delete_quiz(self, class_code: str, teacher: Teacher | None = None) -> None:
+        self._require_class(class_code, teacher)
         self._quizzes.delete(self.normalize_class_code(class_code))
+
+    def set_quiz_owner(self, class_code: str, owner: Teacher, teacher: Teacher) -> None:
+        """De beheerder geeft een quiz (bv. een oude zonder eigenaar) aan een leraar."""
+        self._require_admin(teacher)
+        quiz = self.quiz(class_code)
+        if quiz is None:
+            raise ValueError(f"Geen quiz met klascode {class_code}.")
+        self._quizzes.save(quiz.with_changes(owner=owner.username))
+
+    def _require_class(self, class_code: str, teacher: Teacher | None) -> None:
+        if teacher is not None and not self.can_manage_class(class_code, teacher):
+            raise PermissionError(f"Klascode {self.normalize_class_code(class_code)} is in gebruik "
+                                  "door een andere leraar. Kies een andere klascode.")
 
     def quiz_pool(self, quiz: Quiz, include_excluded: bool = False) -> list[Question]:
         """De vragen die in deze quiz kunnen komen (de filter van de quiz op de vragenbank).
@@ -199,13 +252,36 @@ class QuizService:
         return {level: counts.get(level, 0) for level in range(1, 6)}
 
     # ---------- lerarenkant: eigen vragen ----------
-    def own_questions(self) -> tuple[Question, ...]:
+    # Elke methode krijgt de ingelogde leraar mee. De rechten worden HIER nagekeken,
+    # niet enkel in het scherm: zo kan een gewone leraar nooit andermans vraag wijzigen.
+    def own_questions(self, teacher: Teacher | None = None,
+                      include_archived: bool = False) -> tuple[OwnQuestion, ...]:
+        """Eigen vragen die deze leraar mag beheren (beheerder: alle). None: alle (scripts, tests)."""
         self._sync_own()
-        return self._own
+        return tuple(q for q in self._own_all
+                     if (include_archived or not q.archived)
+                     and (teacher is None or teacher.can_manage(q.owner)))
+
+    def review_queue(self, teacher: Teacher) -> tuple[OwnQuestion, ...]:
+        """Nieuwe of bewerkte vragen die de beheerder nog moet controleren."""
+        self._require_admin(teacher)
+        return tuple(q for q in self.own_questions(teacher) if q.status is ReviewStatus.PENDING)
+
+    def archived_questions(self, teacher: Teacher) -> tuple[OwnQuestion, ...]:
+        self._require_admin(teacher)
+        return tuple(q for q in self.own_questions(teacher, include_archived=True) if q.archived)
+
+    def own_question(self, question_id: str) -> OwnQuestion | None:
+        self._sync_own()
+        return next((q for q in self._own_all if q.id == question_id), None)
+
+    def own_question_draft(self, question_id: str, teacher: Teacher) -> OwnQuestionDraft | None:
+        """Het ingevulde formulier om deze vraag te bewerken (None: past niet in het formulier)."""
+        return OwnQuestionDraft.from_record(self._record_to_manage(question_id, teacher))
 
     def preview_own_question(self, draft: OwnQuestionDraft) -> Question:
         """Bouwt en controleert de vraag zonder ze te bewaren. ValueError bij een fout."""
-        return self._validate_record(draft.to_record(next_own_id(set(self._by_id))))
+        return self._validate_record(draft.to_record(next_own_id(set(self._by_id) | self._own_ids())))
 
     def _validate_record(self, record: dict) -> Question:
         """Leest één record in en kijkt elke primitieve na. ValueError bij een fout."""
@@ -223,35 +299,110 @@ class QuizService:
                     raise ValueError("De primitieve klopt niet: haar afgeleide is niet de integrand.")
         return question
 
-    def add_own_question(self, draft: OwnQuestionDraft) -> Question:
-        """Controleert de vraag en bewaart ze (lokaal data/eigen_vragen.json, online Postgres)."""
-        if self._own_store is None:
-            raise RuntimeError("Eigen vragen bewaren kan hier niet (geen bestand ingesteld).")
-        question = self.preview_own_question(draft)
-        self._own_store.add(draft.to_record(question.id))
-        self._sync_own()
-        return question
+    def add_own_question(self, draft: OwnQuestionDraft, teacher: Teacher) -> Question:
+        """Controleert de vraag en bewaart ze op naam van de leraar.
 
-    def export_own_questions(self) -> str:
-        """Alle eigen vragen als tekst (JSON), om te bewaren of naar een collega te sturen."""
-        records = self._own_store.records() if self._own_store is not None else []
+        Een gewone leraar: status 'te controleren' (de vraag doet wel al mee in quizzen
+        zonder 'enkel goedgekeurde vragen'). De beheerder: meteen goedgekeurd.
+        """
+        store = self._store()
+        question = self.preview_own_question(draft)
+        record = draft.to_record(question.id)
+        record.update(owner=teacher.username, author=teacher.name,
+                      status=self._status_after_edit(teacher).value, archived=False)
+        store.add(record)
+        self._sync_own()
+        return self._importer.parse_record(record)  # met auteur en status
+
+    def update_own_question(self, question_id: str, draft: OwnQuestionDraft,
+                            teacher: Teacher) -> Question:
+        """Bewerkt een vraag. Na een bewerking door een gewone leraar moet de beheerder
+        ze opnieuw controleren; eigenaar en auteur blijven dezelfde."""
+        old = self._record_to_manage(question_id, teacher)
+        record = draft.to_record(question_id)
+        self._validate_record(record)
+        for key in ("owner", "author", "archived"):
+            record[key] = old.get(key, "" if key != "archived" else False)
+        record["status"] = (old.get("status", ReviewStatus.PENDING.value) if teacher.is_admin
+                            else ReviewStatus.PENDING.value)
+        self._store().update(record)
+        self._sync_own()
+        return self._importer.parse_record(record)
+
+    def approve_own_question(self, question_id: str, teacher: Teacher) -> None:
+        self._set_review(question_id, teacher, ReviewStatus.APPROVED, "")
+
+    def reject_own_question(self, question_id: str, teacher: Teacher, note: str = "") -> None:
+        """Afgewezen vragen komen in geen enkele quiz; de leraar ziet de uitleg en kan ze verbeteren."""
+        self._set_review(question_id, teacher, ReviewStatus.REJECTED, note.strip())
+
+    def archive_own_question(self, question_id: str, teacher: Teacher) -> None:
+        """'Verwijderen' door een leraar: de vraag verdwijnt overal, maar blijft bewaard."""
+        record = self._record_to_manage(question_id, teacher)
+        self._store().update({**record, "archived": True})
+        self._sync_own()
+
+    def restore_own_question(self, question_id: str, teacher: Teacher) -> None:
+        self._require_admin(teacher)
+        record = self._record_to_manage(question_id, teacher)
+        self._store().update({**record, "archived": False})
+        self._sync_own()
+
+    def purge_own_question(self, question_id: str, teacher: Teacher) -> None:
+        """Definitief wissen: enkel de beheerder, en enkel uit het archief."""
+        self._require_admin(teacher)
+        record = self._record_to_manage(question_id, teacher)
+        if not record.get("archived"):
+            raise ValueError("Archiveer de vraag eerst; enkel gearchiveerde vragen kun je wissen.")
+        self._store().delete(question_id)
+        self._sync_own()
+
+    def set_owner(self, question_id: str, owner: Teacher, teacher: Teacher) -> None:
+        """De beheerder geeft een vraag (bv. een oude zonder eigenaar) aan een leraar."""
+        self._require_admin(teacher)
+        record = self._record_to_manage(question_id, teacher)
+        self._store().update({**record, "owner": owner.username, "author": owner.name})
+        self._sync_own()
+
+    def migrate_own_questions(self) -> int:
+        """Zet eigen vragen van vóór de leraaraccounts om (eigenaar, status, archief).
+
+        Mag bij elke start lopen: vragen die al omgezet zijn, blijven ongemoeid.
+        Geeft het aantal omgezette vragen terug.
+        """
+        if self._own_store is None:
+            return 0
+        count = 0
+        for record in self._own_store.records():
+            if (migrated := migrate_record(record)) is not None:
+                self._own_store.update(migrated)
+                count += 1
+        if count:
+            self._sync_own()
+        return count
+
+    def export_own_questions(self, teacher: Teacher | None = None) -> str:
+        """De eigen vragen (van deze leraar; beheerder: alle) als tekst (JSON)."""
+        visible = {q.id for q in self.own_questions(teacher)}
+        records = [r for r in self._own_records() if r.get("id") in visible]
         return json.dumps({"formaat": EXPORT_FORMAT, "questions": records},
                           ensure_ascii=False, indent=2) + "\n"
 
-    def import_own_questions(self, text: str) -> ImportReport:
+    def import_own_questions(self, text: str, teacher: Teacher) -> ImportReport:
         """Zet geëxporteerde eigen vragen terug. Vragen die er al zijn, worden overgeslagen.
 
         'Er al zijn' = dezelfde integraal (spaties tellen niet) als een bestaande eigen vraag.
         Bezette id's krijgen een nieuwe eigen-id. Een foute vraag stopt de rest niet.
+        Een gewone leraar wordt eigenaar en de vragen zijn 'te controleren'. De beheerder
+        (een back-up terugzetten) behoudt eigenaar en status uit het bestand.
         """
-        if self._own_store is None:
-            raise RuntimeError("Eigen vragen bewaren kan hier niet (geen bestand ingesteld).")
+        store = self._store()
         try:
             records = json.loads(text).get("questions", [])
         except (json.JSONDecodeError, AttributeError) as error:
             raise ValueError("Dit is geen geldige export van eigen vragen.") from error
         report = ImportReport()
-        known = {_same(r.get("integral", "")) for r in self._own_store.records()}
+        known = {_same(r.get("integral", "")) for r in store.records()}
         for number, record in enumerate(records, start=1):
             label = record.get("integral", f"vraag {number}") if isinstance(record, dict) else f"vraag {number}"
             if not isinstance(record, dict):
@@ -262,24 +413,62 @@ class QuizService:
                 continue
             record = dict(record)
             self._sync_own()
-            if record.get("id") in self._by_id or not record.get("id"):
-                record["id"] = next_own_id(set(self._by_id))
-            record.setdefault("status", "goedgekeurd")
+            if record.get("id") in self._by_id or record.get("id") in self._own_ids() or not record.get("id"):
+                record["id"] = next_own_id(set(self._by_id) | self._own_ids())
+            if teacher.is_admin:
+                record.setdefault("owner", teacher.username)
+                record.setdefault("author", teacher.name)
+                record["status"] = ReviewStatus.parse(record.get("status")).value
+            else:
+                record.update(owner=teacher.username, author=teacher.name,
+                              status=ReviewStatus.PENDING.value)
+                record.pop("review_note", None)
+            record["archived"] = False
             try:
                 self._validate_record(record)
             except ValueError as error:
                 report.errors.append(f"{label}: {error}")
                 continue
-            self._own_store.add(record)
+            store.add(record)
             known.add(_same(record["integral"]))
             self._sync_own()
             report.added.append(record["id"])
         return report
 
-    def delete_own_question(self, question_id: str) -> None:
-        if self._own_store is not None:
-            self._own_store.delete(question_id)
-            self._sync_own()
+    def _store(self) -> OwnQuestionRepository:
+        if self._own_store is None:
+            raise RuntimeError("Eigen vragen bewaren kan hier niet (geen bestand ingesteld).")
+        return self._own_store
+
+    def _own_records(self) -> list[dict]:
+        return self._own_store.records() if self._own_store is not None else []
+
+    def _own_ids(self) -> set[str]:
+        return {q.id for q in self._own_all}
+
+    def _record_to_manage(self, question_id: str, teacher: Teacher) -> dict:
+        """Het record van de vraag; PermissionError als deze leraar ze niet mag beheren."""
+        record = next((r for r in self._own_records() if r.get("id") == question_id), None)
+        if record is None:
+            raise ValueError(f"Er is geen eigen vraag {question_id}.")
+        if not teacher.can_manage(str(record.get("owner", ""))):
+            raise PermissionError("Dit is niet jouw vraag: enkel de maker of de beheerder mag ze wijzigen.")
+        return record
+
+    @staticmethod
+    def _require_admin(teacher: Teacher) -> None:
+        if not teacher.is_admin:
+            raise PermissionError("Enkel de beheerder mag dit.")
+
+    @staticmethod
+    def _status_after_edit(teacher: Teacher) -> ReviewStatus:
+        return ReviewStatus.APPROVED if teacher.is_admin else ReviewStatus.PENDING
+
+    def _set_review(self, question_id: str, teacher: Teacher, status: ReviewStatus, note: str) -> None:
+        self._require_admin(teacher)
+        record = self._record_to_manage(question_id, teacher)
+        self._store().update({**record, "status": status.value, "review_note": note})
+        self._sync_own()
 
     # ---------- privé ----------
     def _pool(self, methods_only: bool) -> tuple[Question, ...]:
@@ -301,14 +490,18 @@ class QuizService:
             if version == self._own_version:
                 return
             bank_ids = {q.id for q in self._bank}
-            own = []
+            all_own = []
             for record in self._own_store.records():
                 try:
                     question = self._importer.parse_record(record)
                 except QuestionImportError:
                     continue
                 if question.id not in bank_ids:
-                    own.append(question)
+                    all_own.append(OwnQuestion.from_record(question, record))
+            self._own_all = tuple(all_own)
+            # in de quizzen: niet afgewezen en niet gearchiveerd (de quiz kiest zelf of
+            # 'te controleren' ook mag, met de optie 'enkel goedgekeurde vragen')
+            own = [q.question for q in all_own if q.usable]
             self._own = tuple(own)
             self._own_version = version
             self._rebuild_pools()

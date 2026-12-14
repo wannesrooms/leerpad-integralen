@@ -36,6 +36,15 @@ class JsonQuestionStore(OwnQuestionRepository):
                 raise ValueError(f"De id '{record['id']}' bestaat al.")
             self._write([*records, record])
 
+    def update(self, record: dict[str, Any]) -> None:
+        with self._lock:
+            records = self.records()
+            ids = [r["id"] for r in records]
+            if record["id"] not in ids:
+                raise KeyError(record["id"])
+            records[ids.index(record["id"])] = record
+            self._write(records)
+
     def delete(self, question_id: str) -> None:
         with self._lock:
             self._write([r for r in self.records() if r["id"] != question_id])

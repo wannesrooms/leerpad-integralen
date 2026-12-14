@@ -76,7 +76,7 @@ class Question:
 
     @property
     def approved(self) -> bool:
-        """Goedgekeurd in het beheerscherm (status in de JSON), of een eigen vraag van een leraar."""
+        """Goedgekeurd: status "goedgekeurd" in de JSON (beheer.py, of de beheerder in het lerarenscherm)."""
         return self._approved
 
     def steps(self) -> tuple[Step, ...]:

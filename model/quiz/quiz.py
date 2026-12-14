@@ -37,6 +37,7 @@ class Quiz:
     max_level: int = 5
     approved_only: bool = False
     excluded: tuple[str, ...] = field(default=())  # vraag-id's die de leraar wegvinkte
+    owner: str = ""                             # gebruikersnaam van de leraar ("" = enkel de beheerder)
 
     def __post_init__(self) -> None:
         if not self.code:

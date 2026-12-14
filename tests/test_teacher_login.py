@@ -1,24 +1,79 @@
-"""Het lerarenscherm met een wachtwoord (zoals online). Lokaal zonder wachtwoord: zie test_teacher_app.py."""
+"""Het lerarenscherm zoals online: algemeen wachtwoord, daarna naam en pincode (of beheerder).
 
+Lokaal zonder secrets: zie test_teacher_app.py. Deze tests registreren een leraar in
+data/resultaten.sqlite met een naam die met 'Testleraar' begint en ruimen die daarna op.
+"""
+
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 TIMEOUT = 180
-TEACHER = str(Path(__file__).resolve().parent.parent / "leraar.py")
+ROOT = Path(__file__).resolve().parent.parent
+TEACHER = str(ROOT / "leraar.py")
+SECRETS = {"leraar": {"wachtwoord": "voor-leraren"}, "beheerder": {"wachtwoord": "enkel-ik"}}
 
 
-def test_teacher_page_asks_password(monkeypatch):
-    monkeypatch.setenv("LEERPAD_LERAAR_WACHTWOORD", "geheim123")
-    at = AppTest.from_file(TEACHER, default_timeout=TIMEOUT).run()
+@pytest.fixture(autouse=True)
+def cleanup():
+    yield
+    with closing(sqlite3.connect(ROOT / "data" / "resultaten.sqlite")) as db, db:
+        db.execute("DELETE FROM teachers WHERE username LIKE 'testleraar%'")
+
+
+def teacher_page(password):
+    at = AppTest.from_file(TEACHER, default_timeout=TIMEOUT)
+    for section, values in SECRETS.items():
+        at.secrets[section] = values
+    at.run()
     assert not at.exception
     assert not at.sidebar.text_input                      # nog geen klaskeuze te zien
-    at.text_input[0].set_value("fout")
-    at.button[0].click().run()
-    assert any("Fout wachtwoord" in e.value for e in at.error)
-
-    at.text_input[0].set_value("geheim123")
+    at.text_input[0].set_value(password)
     at.button[0].click().run()
     assert not at.exception
+    return at
+
+
+def by_label(widgets, label):
+    return next(w for w in widgets if w.label == label)
+
+
+def test_wrong_shared_password_is_refused():
+    at = teacher_page("fout")
+    assert any("Fout wachtwoord" in e.value for e in at.error)
+    assert not at.sidebar.text_input
+
+
+def test_teacher_registers_then_logs_in_again():
+    at = teacher_page("voor-leraren")
+    assert not at.sidebar.text_input                      # nog naam en pincode nodig
+    by_label(at.text_input, "Naam (zien de andere leraren)").set_value("Testleraar An")
+    by_label(at.text_input, "Kies een pincode (minstens 4 tekens)").set_value("1234")
+    by_label(at.text_input, "Pincode nog eens").set_value("1234")
+    by_label(at.button, "Registreren").click().run()
+    assert not at.exception
     assert at.sidebar.text_input[0].label == "Klascode"   # binnen
-    assert "Uitloggen" in [b.label for b in at.sidebar.button]
+    assert any("Testleraar An" in c.value and "(leraar)" in c.value for c in at.sidebar.caption)
+    assert any(s.value.startswith("Mijn vragen") for s in at.subheader)
+    assert not any("Te controleren" in t.label for t in at.tabs)
+    assert not any("Leraren" in t.label for t in at.tabs)
+
+    again = teacher_page("voor-leraren")                  # andere browser: opnieuw inloggen
+    by_label(again.text_input, "Naam").set_value("testleraar an")
+    by_label(again.text_input, "Pincode").set_value("4321")
+    by_label(again.button, "Inloggen").click().run()
+    assert any("klopt niet" in e.value for e in again.error)
+    by_label(again.text_input, "Pincode").set_value("1234")
+    by_label(again.button, "Inloggen").click().run()
+    assert again.sidebar.text_input[0].label == "Klascode"
+
+
+def test_admin_password_gives_the_admin_screen():
+    at = teacher_page("enkel-ik")
+    assert any("(beheerder)" in c.value for c in at.sidebar.caption)
+    labels = [t.label for t in at.tabs]
+    assert any("Te controleren" in label for label in labels)
+    assert any("Leraren" in label for label in labels)

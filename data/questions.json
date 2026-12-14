@@ -8244,7 +8244,7 @@
     {
       "id": "tw-geneste-wortel",
       "integral": "\\int \\sqrt{1+\\sqrt{x}}\\,dx",
-      "difficulty": 5,
+      "difficulty": 4,
       "skill": "full_solution",
       "target_methods": [
         "t-is-wortel"
@@ -8278,7 +8278,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "tw-wortel-over-x-min-4",
@@ -8317,7 +8318,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "tw-wortel-x-maal-x-plus-4",
@@ -8362,7 +8364,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "tw-kwadraat-teller",
@@ -8401,7 +8404,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "tw-keuze",
@@ -8441,7 +8445,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-sin-min-cos-kwadraat",
@@ -8486,7 +8491,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-carnot-sin2-3x",
@@ -8505,6 +8511,11 @@
             {
               "method": "carnot",
               "quality": 1.0
+            },
+            {
+              "method": "lineaire-substitutie",
+              "quality": 0.4,
+              "feedback": "Het klopt dat we de $3x$ willen wegwerken, maar dat is niet de kern van de oefening. Hoe zou je het kwadraat van een sinusfunctie kunnen integreren?"
             }
           ],
           "hints": [
@@ -8525,7 +8536,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-carnot-cos2-halve",
@@ -8544,6 +8556,11 @@
             {
               "method": "carnot",
               "quality": 1.0
+            },
+            {
+              "method": "lineaire-substitutie",
+              "quality": 0.4,
+              "feedback": "Het klopt dat we de $x/2$ willen wegwerken, maar dat is niet de kern van de oefening. Hoe zou je het kwadraat van een cosinusfunctie kunnen integreren?"
             }
           ],
           "hints": [
@@ -8564,7 +8581,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-1-plus-tan-kwadraat",
@@ -8609,7 +8627,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-cos-vijfde",
@@ -8648,7 +8667,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-sin3-over-cos2",
@@ -8687,7 +8707,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-sin2-over-1-min-cos",
@@ -8727,7 +8748,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-cos-over-1-plus-cos",
@@ -8772,7 +8794,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-tan-derde",
@@ -8818,7 +8841,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-simpson-cos3x-cosx",
@@ -8857,7 +8881,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-simpson-sin2x-sin5x",
@@ -8896,7 +8921,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-simpson-sinx-cos3x",
@@ -8935,7 +8961,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-simpson-keuze",
@@ -8975,7 +9002,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-teller-afgeleide",
@@ -9026,7 +9054,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-maal-ex",
@@ -9072,7 +9101,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-t-tan-noemer",
@@ -9096,6 +9126,16 @@
               "method": "tan-cot-formules",
               "quality": 0.8,
               "feedback": "Goed idee: deel teller en noemer door $\\cos^2 x$; dan $t = \\tan x$."
+            },
+            {
+              "method": "grondformule",
+              "quality": 0.5,
+              "feedback": "Goede eerste stap, maar we blijven nog altijd een lastige integraal hebben, hoe ga je verder met $1+3\\cos^2 x$ in de noemer?"
+            },
+            {
+              "method": "carnot",
+              "quality": 0.8,
+              "feedback": "Met deze formule kunnen we de integraal omvormen, hierna hebben we nog wel t-formules of de tangenssubstitutie nodig om verder te werken."
             }
           ],
           "hints": [
@@ -9116,7 +9156,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-t-tan-1-plus-cos2",
@@ -9140,6 +9181,11 @@
               "method": "t-formules",
               "quality": 0.6,
               "feedback": "Kan, maar omdat enkel $\\cos^2 x$ voorkomt is $t = \\tan x$ eenvoudiger."
+            },
+            {
+              "method": "carnot",
+              "quality": 0.6,
+              "feedback": "Je kan het kwadraat inderdaad wegwerken met de formules van Carnot, maar hierna zal je nog altijd t-formules of tangenssubstitutie moeten toepassen."
             }
           ],
           "hints": [
@@ -9149,7 +9195,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-t-tan-breuken",
@@ -9194,7 +9241,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-t-formules-1-over-sin",
@@ -9240,7 +9288,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-t-formules-1-plus-sin",
@@ -9285,7 +9334,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "gon-t-formules-sin-plus-cos",
@@ -9317,7 +9367,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lb-deling-x3-over-x-min-3",
@@ -9356,7 +9407,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lb-deling-bgtan",
@@ -9395,7 +9447,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lb-ln-breuk",
@@ -9434,12 +9487,13 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lb-kwadraat-2x2",
       "integral": "\\int \\frac{1}{2x^2+8x+26}\\,dx",
-      "difficulty": 3,
+      "difficulty": 4,
       "skill": "full_solution",
       "target_methods": [
         "kwadraat-afsplitsen"
@@ -9473,12 +9527,13 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lb-kwadraat-x2-min-2x-plus-10",
       "integral": "\\int \\frac{4}{x^2-2x+10}\\,dx",
-      "difficulty": 3,
+      "difficulty": 4,
       "skill": "full_solution",
       "target_methods": [
         "kwadraat-afsplitsen"
@@ -9512,7 +9567,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lb-kwadraat-of-breuken",
@@ -9552,7 +9608,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lb-kwadraat-of-breuken-2",
@@ -9592,7 +9649,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lb-sin-over-4-plus-cos2",
@@ -9631,7 +9689,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lb-e3x-over-1-plus-ex",
@@ -9670,12 +9729,13 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lb-1-over-1-plus-ex",
       "integral": "\\int \\frac{1}{1+e^x}\\,dx",
-      "difficulty": 3,
+      "difficulty": 4,
       "skill": "full_solution",
       "target_methods": [
         "herschrijven"
@@ -9715,7 +9775,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lb-x-over-x2-plus-6x-plus-9",
@@ -9765,7 +9826,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lb-teller-splitsen-x2-min-4x",
@@ -9804,7 +9866,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lb-teller-splitsen-2x2",
@@ -9843,7 +9906,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lb-teller-splitsen-6-min-x",
@@ -9888,7 +9952,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lb-splitsen-bgsin",
@@ -9928,7 +9993,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "som-twee-lineaire",
@@ -9972,7 +10038,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "som-cos-en-exp",
@@ -10016,7 +10083,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "som-ex-en-ln",
@@ -10060,7 +10128,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "som-drie-termen",
@@ -10104,7 +10173,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "som-macht-en-wortel",
@@ -10148,7 +10218,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "som-veelterm-en-cos",
@@ -10172,6 +10243,10 @@
             {
               "method": "substitutie-afgeleide",
               "quality": 1.0
+            },
+            {
+              "method": "lineaire-substitutie",
+              "quality": 1.0
             }
           ],
           "hints": [
@@ -10192,12 +10267,13 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "som-x2-plus-3-over-x",
       "integral": "\\int \\frac{x^2+3}{x}\\,dx",
-      "difficulty": 1,
+      "difficulty": 2,
       "skill": "full_solution",
       "target_methods": [
         "herschrijven",
@@ -10216,7 +10292,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "exp-haakjes-uitwerken",
@@ -10255,7 +10332,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "exp-kwadraat-uitwerken",

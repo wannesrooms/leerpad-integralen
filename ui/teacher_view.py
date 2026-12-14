@@ -4,6 +4,7 @@
   zonder dat de rest van de pagina opnieuw getekend wordt.
 - Quiz instellen: zie ui/teacher_quiz_view.py.
 - Eigen vragen: zie ui/teacher_questions_view.py.
+- Leraren (enkel de beheerder): zie ui/teacher_accounts_view.py.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ import streamlit as st
 from model.classroom import Status, StudentProgress
 from ui.teacher_controller import TeacherController
 from ui.teacher_questions_view import OwnQuestionsView
+from ui.teacher_accounts_view import TeachersView
 from ui.teacher_quiz_view import QuizSettingsView
 from ui.theme import hero
 
@@ -35,13 +37,28 @@ class TeacherView:
         self._render_class_picker()
         self._render_message()
         code = self._controller.selected_class()
-        live, settings, own = st.tabs(["📊 Live overzicht", "⚙️ Quiz instellen", "➕ Eigen vragen"])
+        pending = len(self._controller.review_queue())  # enkel de beheerder heeft een wachtrij
+        own_label = "➕ Eigen vragen" + (f" (⏳ {pending})" if pending else "")
+        labels = ["📊 Live overzicht", "⚙️ Quiz instellen", own_label]
+        if self._controller.is_admin():
+            labels.append("👥 Leraren")
+        tabs = st.tabs(labels)
+        live, settings, own = tabs[:3]
         with own:
             OwnQuestionsView(self._controller).render()
+        if len(tabs) > 3:
+            with tabs[3]:
+                TeachersView(self._controller).render()
         if code is None:
             for tab in (live, settings):
                 tab.info("Kies links een klascode. Leerlingen vullen dezelfde code in op hun "
                          "startscherm; zodra iemand start, verschijnt die hier.")
+            return
+        if not self._controller.can_manage_class():
+            for tab in (live, settings):
+                tab.warning(f"Klascode **{code}** is in gebruik door "
+                            f"{self._controller.class_owner_name()}. Kies links een andere klascode.",
+                            icon="🔒")
             return
         with settings:
             QuizSettingsView(self._controller).render()

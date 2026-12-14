@@ -1,8 +1,12 @@
-"""Een eigen vraag van een leraar: van formulier naar JSON-record.
+"""Een eigen vraag van een leraar: van formulier naar JSON-record en terug.
 
 Het lerarenscherm vult een OwnQuestionDraft in; to_record() maakt er een record van
 in precies hetzelfde formaat als data/questions.json. De JsonImporter controleert het
 daarna, net als elke andere vraag (één plek voor de regels).
+from_record() doet het omgekeerde, om een bewaarde vraag in het formulier te bewerken.
+
+Wie de vraag maakte en of ze goedgekeurd is (owner, author, status) vult de QuizService
+in, niet het formulier: zo kan een leraar zichzelf niet goedkeuren.
 """
 
 from __future__ import annotations
@@ -23,7 +27,6 @@ class OwnQuestionDraft:
     method_hint: str = ""
     primitive: str = ""                    # LaTeX; leeg = enkel de methode vragen
     primitive_hint: str = ""
-    author: str = "leraar"
     extra_targets: tuple[str, ...] = field(default=())  # andere methoden die de vraag oefent
 
     def integral_latex(self) -> str:
@@ -56,14 +59,47 @@ class OwnQuestionDraft:
             "difficulty": self.difficulty,
             "skill": "full_solution" if self.primitive.strip() else "method_choice",
             "target_methods": targets,
-            "author": self.author.strip() or "leraar",
-            "status": "goedgekeurd",  # de leraar schreef ze zelf: meteen bruikbaar
             "steps": steps,
         }
+
+    @classmethod
+    def from_record(cls, record: dict[str, Any]) -> OwnQuestionDraft | None:
+        """Het formulier terug invullen vanuit een bewaarde vraag.
+
+        None als de vraag niet in het formulier past (bv. een meerkeuzestap uit een import):
+        die kan je dan enkel goedkeuren, afwijzen of archiveren.
+        """
+        steps = record.get("steps", [])
+        kinds = [step.get("kind") for step in steps]
+        if kinds not in (["method"], ["method", "expression"]):
+            return None
+        integral = str(record.get("integral", "")).strip()
+        if not (integral.startswith(r"\int") and integral.endswith(r"\,dx")):
+            return None
+        accepted = sorted(steps[0].get("accepted", []), key=lambda a: -float(a.get("quality", 0)))
+        if not accepted:
+            return None
+        best = accepted[0]["method"]
+        final = steps[1] if len(steps) == 2 else {}
+        return cls(
+            integrand=integral[len(r"\int"):-len(r"\,dx")].strip(),
+            difficulty=int(record.get("difficulty", 2)),
+            best_method=best,
+            slower_methods=tuple(a["method"] for a in accepted[1:]),
+            method_hint=_first_hint(steps[0]),
+            primitive=str(final.get("expected", "")),
+            primitive_hint=_first_hint(final),
+            extra_targets=tuple(m for m in record.get("target_methods", []) if m != best),
+        )
 
 
 def _hints(text: str) -> list[dict[str, Any]]:
     return [{"text": text.strip(), "penalty": 0.2}] if text.strip() else []
+
+
+def _first_hint(step: dict[str, Any]) -> str:
+    hints = step.get("hints") or []
+    return str(hints[0].get("text", "")) if hints else ""
 
 
 def next_own_id(existing: set[str]) -> str:

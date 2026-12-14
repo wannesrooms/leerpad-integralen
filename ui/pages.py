@@ -1,18 +1,18 @@
 """De twee pagina's van de app. app.py kiest ertussen met st.navigation.
 
 - quiz (standaard, https://<jouw-app>.streamlit.app/)        voor leerlingen
-- leraar (https://<jouw-app>.streamlit.app/leraar)          voor leraren, met wachtwoord
+- leraar (https://<jouw-app>.streamlit.app/leraar)          voor leraren: algemeen wachtwoord + eigen naam en pincode
 """
 
 from __future__ import annotations
 
 import streamlit as st
 
-from ui.app_setup import build_service, storage
+from ui.app_setup import build_accounts, build_service, storage
 from ui.student_controller import StudentController
 from ui.student_view import StudentView
 from ui.teacher_controller import TeacherController
-from ui.teacher_login import logout_button, teacher_logged_in
+from ui.teacher_login import account_sidebar, current_teacher
 from ui.teacher_view import TeacherView
 from ui.theme import apply_theme
 
@@ -26,8 +26,8 @@ def student_page() -> None:
 def teacher_page() -> None:
     st.set_page_config(page_title="Lerarenscherm", page_icon="📊", layout="wide")
     apply_theme(max_width=None)
-    if not teacher_logged_in():
+    if (teacher := current_teacher()) is None:
         return
-    TeacherView(TeacherController(build_service(), st.session_state)).render()
+    TeacherView(TeacherController(build_service(), st.session_state, teacher, build_accounts())).render()
     st.sidebar.caption(f"Gegevens: {storage().description()}")
-    logout_button()
+    account_sidebar(teacher)

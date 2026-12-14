@@ -34,6 +34,8 @@ class QuizSettingsView:
                        f"**{code}** invullen, krijgen deze vragen; hun eigen keuzes op het "
                        "startscherm tellen dan niet.")
 
+        if saved is not None and self._controller.is_admin():
+            self._render_owner(saved, k)
         self._render_copy(code, k)
         left, right = st.columns([3, 2], gap="large")
         with left:
@@ -60,7 +62,9 @@ class QuizSettingsView:
                 help="Enkel vragen die minstens één van deze methoden oefenen. Leeg = geen focus.")
             approved_only = st.checkbox("Enkel goedgekeurde vragen", value=quiz.approved_only,
                                         key=k + "approved",
-                                        help="Goedgekeurd in het beheerscherm, of je eigen vragen.")
+                                        help="Aan: enkel vragen die de beheerder goedkeurde. Uit: ook eigen vragen van "
+                                             "leraren die nog te controleren zijn (afgewezen vragen "
+                                             "komen nooit in een quiz).")
 
         draft = Quiz(code, title.strip(), is_open, methods_only, length, strategy,
                      seen, tuple(focus), levels[0], levels[1], approved_only, quiz.excluded)
@@ -76,6 +80,20 @@ class QuizSettingsView:
                 self._controller.handle_delete_quiz()
                 for name in [n for n in st.session_state if str(n).startswith(k)]:
                     del st.session_state[name]
+                st.rerun()
+
+    def _render_owner(self, saved: Quiz, k: str) -> None:
+        """Enkel de beheerder: van wie is deze quiz? (oude quizzen hebben nog geen eigenaar)"""
+        teachers = self._controller.teachers()
+        st.caption(f"Eigenaar: **{self._controller.name_of(saved.owner)}**")
+        if not teachers:
+            return
+        with st.popover("Eigenaar wijzigen", icon="👤"):
+            names = {t.username: t.name for t in teachers}
+            chosen = st.selectbox("Hoort bij", list(names), format_func=names.get, key=k + "owner",
+                                  index=list(names).index(saved.owner) if saved.owner in names else 0)
+            if st.button("Toewijzen", key=k + "setowner", disabled=chosen == saved.owner):
+                self._controller.handle_set_quiz_owner(chosen)
                 st.rerun()
 
     def _render_copy(self, code: str, k: str) -> None:

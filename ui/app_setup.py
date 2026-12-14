@@ -18,7 +18,7 @@ from typing import Any
 
 import streamlit as st
 
-from service import QuizService
+from service import AccountService, QuizService
 from storage import StorageFactory, choose_factory
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -32,15 +32,17 @@ def use_local_time() -> None:
         time.tzset()
 
 
-def secret(section: str, key: str, env: str | None = None) -> Any:
+def secret(section: str, key: str | None, env: str | None = None) -> Any:
     """Leest st.secrets[section][key]; None als er geen secrets zijn (lokaal) of de sleutel ontbreekt.
+
+    key None: de hele sectie (bv. [leraren] met een account per leraar).
 
     env: een omgevingsvariabele die ook mag (handig voor scripts en tests).
     """
     if env and os.environ.get(env):
         return os.environ[env]
     try:
-        return st.secrets[section][key]
+        return st.secrets[section] if key is None else st.secrets[section][key]
     except (KeyError, FileNotFoundError, AttributeError):
         return None
     except Exception:  # StreamlitSecretNotFoundError als er nergens een secrets.toml is
@@ -57,3 +59,9 @@ def build_service() -> QuizService:
     factory = storage()
     return QuizService.from_data_folder(DATA, factory.attempts(), factory.quizzes(),
                                         factory.own_questions())
+
+
+@st.cache_resource(show_spinner=False)
+def build_accounts() -> AccountService:
+    """Eén AccountService voor de hele server (zo telt het slot op foute pincodes voor iedereen)."""
+    return AccountService(storage().teachers())

@@ -3,7 +3,7 @@
 Lokaal (PyCharm)  -> SqliteStorageFactory:   data/resultaten.sqlite + data/eigen_vragen.json
 Online (Streamlit) -> PostgresStorageFactory: alles in de online databank
 
-De drie repositories van één fabriek horen bij elkaar (zelfde bestand of zelfde databank);
+De repositories van één fabriek horen bij elkaar (zelfde bestand of zelfde databank);
 zo kan het niet gebeuren dat pogingen in SQLite en quizzen in Postgres terechtkomen.
 choose_factory() beslist welke fabriek: is er een databank-URL ingesteld, dan Postgres.
 """
@@ -13,6 +13,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from pathlib import Path
 
+from model.accounts import TeacherRepository
 from model.learner import AttemptRepository
 from model.questions import OwnQuestionRepository
 from model.quiz import QuizRepository
@@ -30,6 +31,9 @@ class StorageFactory(ABC):
 
     @abstractmethod
     def own_questions(self) -> OwnQuestionRepository: ...
+
+    @abstractmethod
+    def teachers(self) -> TeacherRepository: ...
 
     @abstractmethod
     def description(self) -> str:
@@ -56,6 +60,10 @@ class SqliteStorageFactory(StorageFactory):
         from storage.json_question_store import JsonQuestionStore
         return JsonQuestionStore(self._folder / OWN_QUESTIONS)
 
+    def teachers(self) -> TeacherRepository:
+        from storage.sqlite_teacher_repository import SqliteTeacherRepository
+        return SqliteTeacherRepository(self._folder / RESULTS)
+
     def description(self) -> str:
         return f"lokaal: data/{RESULTS} en data/{OWN_QUESTIONS}"
 
@@ -77,6 +85,10 @@ class PostgresStorageFactory(StorageFactory):
     def own_questions(self) -> OwnQuestionRepository:
         from storage.postgres import PostgresQuestionStore
         return PostgresQuestionStore(self._database)
+
+    def teachers(self) -> TeacherRepository:
+        from storage.postgres import PostgresTeacherRepository
+        return PostgresTeacherRepository(self._database)
 
     def description(self) -> str:
         return "online databank (Postgres)"

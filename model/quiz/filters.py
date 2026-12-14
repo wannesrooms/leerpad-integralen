@@ -74,7 +74,7 @@ class DifficultyFilter(QuestionFilter):
 
 
 class ApprovedFilter(QuestionFilter):
-    """Enkel vragen die goedgekeurd zijn in het beheerscherm (of eigen vragen van de leraar)."""
+    """Enkel goedgekeurde vragen (beheer.py voor de vragenbank, de beheerder voor eigen vragen)."""
 
     def accepts(self, question: Question) -> bool:
         return question.approved

@@ -38,7 +38,9 @@
             }
           ]
         }
-      ]
+      ],
+      "owner": "",
+      "archived": false
     },
     {
       "id": "eigen-002",
@@ -73,7 +75,9 @@
             }
           ]
         }
-      ]
+      ],
+      "owner": "",
+      "archived": false
     }
   ]
 }

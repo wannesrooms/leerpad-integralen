@@ -31,7 +31,7 @@ def factory(request, tmp_path):
     from storage import PostgresStorageFactory
     result = PostgresStorageFactory(TEST_URL)
     with result._database.connection() as db:  # leeg beginnen
-        db.execute("TRUNCATE attempts, students, quizzes, own_questions")
+        db.execute("TRUNCATE attempts, students, quizzes, own_questions, teachers")
     yield result
     result._database.close()
 
@@ -74,7 +74,7 @@ def test_students_and_class_codes(factory):
 def test_quizzes(factory):
     repo = factory.quizzes()
     quiz = Quiz("6WEA", title="Toets", length=None, seen_methods=("subst",),
-                focus_methods=("pi",), excluded=("q7",))
+                focus_methods=("pi",), excluded=("q7",), owner="karin")
     repo.save(quiz)
     repo.save(Quiz("6WEB"))
     assert repo.by_code("6WEA") == quiz
@@ -101,6 +101,63 @@ def test_own_questions(factory):
     assert store.version() != after_add
 
 
+def test_own_questions_update(factory):
+    """Bewerken, goedkeuren en archiveren: zelfde plaats in de lijst, en version() verandert."""
+    store = factory.own_questions()
+    store.add({"id": "eigen-001", "integral": "a", "status": "te controleren", "steps": []})
+    store.add({"id": "eigen-002", "integral": "b", "steps": []})
+    before = store.version()
+    store.update({"id": "eigen-001", "integral": "a", "status": "goedgekeurd", "steps": []})
+    assert [r["id"] for r in store.records()] == ["eigen-001", "eigen-002"]
+    assert store.records()[0]["status"] == "goedgekeurd"
+    after = store.version()
+    assert after != before
+    store.update({"id": "eigen-001", "integral": "a", "archived": True, "steps": []})
+    assert store.version() != after
+    with pytest.raises(KeyError):
+        store.update({"id": "eigen-999", "steps": []})
+
+
+def test_teachers(factory):
+    from model.accounts import TeacherRecord
+    repo = factory.teachers()
+    an = TeacherRecord("an peeters", "An Peeters", "hash", "zout", datetime(2026, 12, 14, 15, 0))
+    repo.add(an)
+    repo.add(TeacherRecord("bart", "Bart", "h2", "z2", datetime(2026, 12, 14, 16, 0)))
+    assert repo.get("an peeters") == an
+    assert repo.get("niemand") is None
+    assert [r.username for r in repo.all()] == ["an peeters", "bart"]
+    with pytest.raises(ValueError):
+        repo.add(an)
+    repo.update(TeacherRecord("an peeters", "An Peeters", "nieuw", "zout2", an.created))
+    assert repo.get("an peeters").pin_hash == "nieuw"
+    with pytest.raises(KeyError):
+        repo.update(TeacherRecord("niemand", "x", "h", "z", an.created))
+
+
 def test_choose_factory(tmp_path):
     assert not choose_factory(None, tmp_path).is_online
     assert not choose_factory("  ", tmp_path).is_online
+
+
+def test_old_postgres_database_is_upgraded():
+    """Een databank van stap 7 (zonder kolom 'changed') krijgt die kolom bij de start erbij."""
+    if not TEST_URL:
+        pytest.skip("geen LEERPAD_TEST_DATABASE_URL ingesteld")
+    psycopg = pytest.importorskip("psycopg")
+    with psycopg.connect(TEST_URL, autocommit=True) as db:
+        db.execute("DROP TABLE IF EXISTS own_questions")
+        db.execute("CREATE TABLE own_questions (seq BIGSERIAL, id TEXT PRIMARY KEY, "
+                   "record JSONB NOT NULL, added TIMESTAMP NOT NULL)")
+        db.execute("""INSERT INTO own_questions (id, record, added)
+                      VALUES ('eigen-001', '{"id": "eigen-001", "status": "goedgekeurd"}', now())""")
+    from storage import PostgresStorageFactory
+    factory = PostgresStorageFactory(TEST_URL)
+    try:
+        store = factory.own_questions()
+        before = store.version()
+        store.update({"id": "eigen-001", "status": "goedgekeurd", "owner": "", "archived": False})
+        assert store.version() != before
+        assert store.records()[0]["owner"] == ""
+    finally:
+        factory._database.close()

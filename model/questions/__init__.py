@@ -2,6 +2,7 @@
 
 from model.questions.question import Question, Skill
 from model.questions.repository import OwnQuestionRepository
+from model.questions.review import OwnQuestion, ReviewStatus, migrate_record
 from model.questions.step import Step
 from model.questions.steps import ExpressionStep, MethodStep, MultipleChoiceStep
 from model.questions.values import (
@@ -20,5 +21,6 @@ __all__ = [
     "Question", "Skill", "Step", "ExpressionStep", "MethodStep", "MultipleChoiceStep",
     "AcceptedMethod", "Evaluation", "Hint", "Mistake", "MistakeKind", "Option",
     "Response", "Verdict", "StepVisitor", "OwnQuestionRepository",
+    "OwnQuestion", "ReviewStatus", "migrate_record",
 ]
 
