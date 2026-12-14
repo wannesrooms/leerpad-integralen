@@ -16,10 +16,10 @@ FIONA = Teacher("fiona", "Fiona")
 ADMIN = Teacher.admin()
 
 DRAFT = OwnQuestionDraft(integrand=r"3x^2\cos(x^3)", difficulty=2,
-                         best_method="substitutie-afgeleide", slower_methods=("partiele-integratie",),
+                         scores=(("substitutie-afgeleide", 1.0), ("partiele-integratie", 0.8)),
                          method_hint="Leid $x^3$ af.", primitive=r"\sin(x^3)",
                          primitive_hint="Stel $t = x^3$.")
-OTHER = OwnQuestionDraft(r"\frac{1}{x}", 1, "grondformule")
+OTHER = OwnQuestionDraft(r"\frac{1}{x}", 1, (("grondformule", 1.0),))
 
 
 @pytest.fixture
@@ -323,3 +323,75 @@ def test_can_manage():
     assert KARIN.can_manage("karin") and not KARIN.can_manage("fiona")
     assert not KARIN.can_manage("")                         # zonder eigenaar: enkel de beheerder
     assert ADMIN.can_manage("fiona") and ADMIN.can_manage("")
+
+
+# ---------- score per methode (stap 9) ----------
+def test_scores_per_method():
+    draft = OwnQuestionDraft(r"\frac{1}{x}", 1, (("partiele-integratie", 0.5), ("grondformule", 1.0),
+                                                ("substitutie-afgeleide", 1.0)))
+    accepted = draft.to_record("eigen-001")["steps"][0]["accepted"]
+    assert [(a["method"], a["quality"]) for a in accepted] == [
+        ("grondformule", 1.0), ("substitutie-afgeleide", 1.0), ("partiele-integratie", 0.5)]
+    assert "feedback" not in accepted[0] and accepted[2]["feedback"]
+    record = draft.to_record("eigen-001")
+    assert record["target_methods"] == ["grondformule", "substitutie-afgeleide"]
+    assert OwnQuestionDraft.from_record(record).ordered_scores() == draft.ordered_scores()
+
+
+@pytest.mark.parametrize("scores, message", [
+    ((), "minstens één methode"),
+    ((("grondformule", 0.8),), "volle score"),
+    ((("grondformule", 1.0), ("grondformule", 0.5)), "één keer"),
+    ((("grondformule", 1.0), ("carnot", 0.0)), "tussen"),
+])
+def test_bad_scores(scores, message):
+    with pytest.raises(ValueError, match=message):
+        OwnQuestionDraft("x", 1, scores).to_record("eigen-001")
+
+
+def test_two_full_score_methods_both_get_full_points(service):
+    from model.questions import Response
+    draft = OwnQuestionDraft(r"\frac{1}{x}", 1, (("grondformule", 1.0), ("substitutie-afgeleide", 1.0),
+                                                ("partiele-integratie", 0.6)))
+    question = service.add_own_question(draft, ADMIN)
+    step = question.steps()[0]
+    assert step.grade(Response("grondformule")).score == 1.0
+    assert step.grade(Response("substitutie-afgeleide")).score == 1.0
+    assert step.grade(Response("partiele-integratie")).score == pytest.approx(0.6)
+
+
+# ---------- controleren zoals in beheer.py (stap 9) ----------
+def test_review_source_for_own_questions(service):
+    from service.own_review import OwnQuestionReviewSource
+    from service.question_bank_editor import QuestionBankEditor
+    from service.review import ReviewSource
+    assert issubclass(QuestionBankEditor, ReviewSource)       # beheer.py en het lerarenscherm: zelfde scherm
+
+    with pytest.raises(PermissionError):
+        OwnQuestionReviewSource(service, KARIN)
+    source = OwnQuestionReviewSource(service, ADMIN)
+    first = service.add_own_question(DRAFT, KARIN)
+    second = service.add_own_question(OTHER, FIONA)
+    assert source.ids() == [first.id, second.id]
+    assert source.statuses()[0] == "te controleren"
+    assert source.status(first.id) == "te controleren"
+    assert [c.correct for c in source.check(source.get(first.id))] == [True]
+
+    source.approve(first.id)
+    assert source.status(first.id) == "goedgekeurd"
+    source.send_back(second.id, "Typfout in de hint.")
+    assert source.status(second.id) == "afgewezen" and source.note(second.id) == "Typfout in de hint."
+
+    record = source.get(first.id)
+    record["difficulty"] = 5
+    record["owner"] = "fiona"                                 # eigenaar en status wijzig je niet via JSON
+    record["status"] = "afgewezen"
+    source.update(first.id, record)
+    own = service.own_question(first.id)
+    assert own.question.difficulty == 5 and own.owner == "karin" and own.status is ReviewStatus.APPROVED
+    with pytest.raises(ValueError):
+        source.update(first.id, {**record, "id": "eigen-999"})
+
+    source.remove(first.id)                                   # = archiveren
+    assert source.ids() == [second.id]
+    assert ids(service.archived_questions(ADMIN)) == {first.id}

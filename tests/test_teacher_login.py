@@ -75,5 +75,5 @@ def test_admin_password_gives_the_admin_screen():
     at = teacher_page("enkel-ik")
     assert any("(beheerder)" in c.value for c in at.sidebar.caption)
     labels = [t.label for t in at.tabs]
-    assert any("Te controleren" in label for label in labels)
+    assert any("Controleren" in label for label in labels)
     assert any("Leraren" in label for label in labels)

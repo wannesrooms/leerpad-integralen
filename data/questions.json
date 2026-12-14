@@ -10372,7 +10372,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "exp-breuk-machten",
@@ -10411,7 +10412,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "exp-wortel-buiten",
@@ -10456,7 +10458,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "pi1-bgtan-3x",
@@ -10495,7 +10498,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "pi-x-sin-cos",
@@ -10539,7 +10543,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "pi-na-subst-x3-ex2",
@@ -10585,7 +10590,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "pi-na-subst-e2x-cos-ex",
@@ -10630,12 +10636,13 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
-      "id": "pi-x3-over-x2-plus-1-kwadraat",
-      "integral": "\\int \\frac{x^3}{(x^2+1)^2}\\,dx",
-      "difficulty": 4,
+      "id": "sub-macht-x4",
+      "integral": "\\int x^7(x^4+2)^5\\,dx",
+      "difficulty": 3,
       "skill": "full_solution",
       "target_methods": [
         "t-is-radicand",
@@ -10647,63 +10654,12 @@
           "kind": "method",
           "prompt": "Welke methode is hier het meest geschikt?",
           "accepted": [
-            {
-              "method": "t-is-radicand",
-              "quality": 1.0,
-              "feedback": "Juist: met $t = x^2 + 1$ is $x^2 = t - 1$ en $x\\,dx = \\frac{dt}{2}$."
-            },
             {
               "method": "substitutie-afgeleide",
               "quality": 1.0
             },
             {
-              "method": "partiele-integratie",
-              "quality": 0.6,
-              "feedback": "Kan, maar substitutie is korter."
-            }
-          ],
-          "hints": [
-            {
-              "text": "Stel t gelijk aan de uitdrukking onder de wortel als de rest van de integrand zich makkelijk in t laat schrijven, bv. x · √(x + 1) (dan is x = t - 1) of x · √(x² + 1) (dan is dt = 2x dx).",
-              "penalty": 0.2
-            }
-          ]
-        },
-        {
-          "kind": "expression",
-          "prompt": "Geef een primitieve.",
-          "expected": "\\frac{1}{2}\\ln(x^2+1) + \\frac{1}{2(x^2+1)}",
-          "hints": [
-            {
-              "text": "Met $t = x^2 + 1$: $\\frac{1}{2}\\int \\frac{t-1}{t^2}\\,dt = \\frac{1}{2}\\int \\left(\\frac{1}{t} - \\frac{1}{t^2}\\right)dt$.",
-              "penalty": 0.2
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "sub-macht-x4",
-      "integral": "\\int x^7(x^4+2)^5\\,dx",
-      "difficulty": 4,
-      "skill": "full_solution",
-      "target_methods": [
-        "t-is-radicand",
-        "substitutie-afgeleide"
-      ],
-      "author": "webopgaven (aangepast)",
-      "steps": [
-        {
-          "kind": "method",
-          "prompt": "Welke methode is hier het meest geschikt?",
-          "accepted": [
-            {
-              "method": "t-is-radicand",
-              "quality": 1.0,
-              "feedback": "Juist: met $t = x^4 + 2$ is $x^4 = t - 2$ en $x^3\\,dx = \\frac{dt}{4}$."
-            },
-            {
-              "method": "substitutie-afgeleide",
+              "method": "lineaire-substitutie",
               "quality": 1.0
             },
             {
@@ -10730,7 +10686,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "sub-lineair-product",
@@ -10775,7 +10732,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "pfb-3-min-x",
@@ -10814,7 +10772,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "pfb-deling-x2-plus-1-over-x2-min-9",
@@ -10858,7 +10817,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "pfb-herhaald-x2-x-plus-1",
@@ -10897,7 +10857,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "pfb-herhaald-derde-macht",
@@ -10942,12 +10903,13 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "pfb-eerst-vereenvoudigen",
       "integral": "\\int \\frac{x^3-8}{(x^2-4)(x+1)}\\,dx",
-      "difficulty": 5,
+      "difficulty": 4,
       "skill": "full_solution",
       "target_methods": [
         "herschrijven"
@@ -10993,7 +10955,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "pfb-kw-2-min-x",

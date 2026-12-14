@@ -9,6 +9,7 @@ beheert enkel de eigen vragen, de beheerder controleert en mag alles.
 
 from __future__ import annotations
 
+import copy
 import json
 import threading
 from dataclasses import dataclass, field
@@ -34,6 +35,7 @@ from model.questions import (
 )
 from model.quiz import InMemoryQuizRepository, Quiz, QuizRepository
 from service.own_questions import OwnQuestionDraft, next_own_id
+from service.review import AnswerCheck
 from storage.json_question_store import JsonQuestionStore
 
 EXPORT_FORMAT = "leerpad-eigen-vragen"
@@ -49,6 +51,13 @@ class ImportReport:
     added: list[str] = field(default_factory=list)     # nieuwe id's
     skipped: list[str] = field(default_factory=list)   # integralen die er al waren
     errors: list[str] = field(default_factory=list)    # foutmeldingen
+
+
+def _correct(question: Question, step: ExpressionStep) -> bool:
+    try:
+        return check_answer(question.integral, step.expected)
+    except (ExpressionError, TypeError, ValueError):
+        return False
 
 
 def _same(integral: str) -> str:
@@ -328,6 +337,32 @@ class QuizService:
         self._store().update(record)
         self._sync_own()
         return self._importer.parse_record(record)
+
+    # ---------- ruwe records (het controlescherm, zoals beheer.py) ----------
+    def own_record(self, question_id: str, teacher: Teacher) -> dict:
+        """Een kopie van het JSON-record van een eigen vraag."""
+        return copy.deepcopy(self._record_to_manage(question_id, teacher))
+
+    def check_own_record(self, record: dict) -> list[AnswerCheck]:
+        """Controleert elk verwacht antwoord. QuestionImportError als de vraag niet in te lezen is."""
+        question = self._importer.parse_record(record)
+        return [AnswerCheck(number, str(raw.get("expected", "")), _correct(question, step))
+                for number, (step, raw) in enumerate(zip(question.steps(), record.get("steps", [])), start=1)
+                if isinstance(step, ExpressionStep)]
+
+    def replace_own_record(self, question_id: str, record: dict, teacher: Teacher) -> None:
+        """De beheerder past een vraag aan als JSON. Eigenaar, status en archief blijven."""
+        self._require_admin(teacher)
+        old = self._record_to_manage(question_id, teacher)
+        if record.get("id", question_id) != question_id:
+            raise ValueError("De id van een eigen vraag kan niet veranderen.")
+        new = {**copy.deepcopy(record), "id": question_id}
+        for key in ("owner", "author", "status", "archived", "review_note"):
+            if key in old:
+                new[key] = old[key]
+        self._validate_record(new)
+        self._store().update(new)
+        self._sync_own()
 
     def approve_own_question(self, question_id: str, teacher: Teacher) -> None:
         self._set_review(question_id, teacher, ReviewStatus.APPROVED, "")

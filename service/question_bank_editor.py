@@ -14,7 +14,6 @@ from __future__ import annotations
 import copy
 import json
 import shutil
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -22,21 +21,13 @@ from importing import BuildContext, JsonImporter, QuestionImportError
 from model.mathexpr import SympyExpression, check_answer
 from model.methods import MethodCatalog
 from model.questions import ExpressionStep, Question
+from service.review import AnswerCheck, ReviewSource
 
 STATUSES = ("te controleren", "goedgekeurd", "aan te passen")
 DEFAULT_STATUS = STATUSES[0]
 
 
-@dataclass(frozen=True)
-class AnswerCheck:
-    """Resultaat van de controle van één antwoordstap."""
-
-    step_number: int  # 1, 2, ... zoals de leerling de stappen ziet
-    expected: str
-    correct: bool
-
-
-class QuestionBankEditor:
+class QuestionBankEditor(ReviewSource):
     def __init__(self, path: str | Path, catalog: MethodCatalog) -> None:
         self._path = Path(path)
         self._catalog = catalog
@@ -58,6 +49,9 @@ class QuestionBankEditor:
 
     def status(self, question_id: str) -> str:
         return self._records()[self._index(question_id)].get("status", DEFAULT_STATUS)
+
+    def statuses(self) -> tuple[str, ...]:
+        return STATUSES
 
     def count_by_status(self) -> dict[str, int]:
         counts = dict.fromkeys(STATUSES, 0)
@@ -103,6 +97,12 @@ class QuestionBankEditor:
 
     def approve(self, question_id: str) -> None:
         self.set_status(question_id, "goedgekeurd")
+
+    def send_back(self, question_id: str, note: str = "") -> None:
+        self.set_status(question_id, "aan te passen")
+
+    def remove(self, question_id: str) -> None:
+        self.delete(question_id)
 
     def delete(self, question_id: str) -> None:
         del self._records()[self._index(question_id)]

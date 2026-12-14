@@ -1,8 +1,8 @@
 """View (MVC) voor de leraar: eigen vragen toevoegen, bewerken en beheren.
 
 Elke leraar ziet hier enkel de eigen vragen en kan enkel die bewerken of verwijderen.
-De beheerder krijgt drie lijsten: 'Te controleren' (goedkeuren of afwijzen), alle eigen
-vragen (van iedereen) en het archief (verwijderde vragen terugzetten of definitief wissen).
+De beheerder krijgt drie tabbladen: 'Controleren' (hetzelfde scherm als beheer.py, zie
+ui/review_screen.py), vragen maken en bewerken (van iedereen) en het archief.
 Eigen vragen komen in data/eigen_vragen.json (online: in de databank), niet in jouw
 vragenbank. De rechten worden nagekeken in de QuizService, niet enkel hier.
 """
@@ -12,7 +12,8 @@ from __future__ import annotations
 import streamlit as st
 
 from model.questions import OwnQuestion, ReviewStatus
-from service.own_questions import OwnQuestionDraft
+from service.own_questions import SLOWER_QUALITY, OwnQuestionDraft
+from ui.review_screen import ReviewScreen
 from ui.teacher_controller import TeacherController
 
 FORM_KEY = "own_form_round"
@@ -25,12 +26,32 @@ class OwnQuestionsView:
         self._controller = controller
 
     def render(self) -> None:
+        if not self._controller.is_admin():
+            self._render_form_and_list()
+            return
+        pending = len(self._controller.review_queue())
+        archive = self._controller.archived_questions()
+        review, make, archived = st.tabs([f"🛠 Controleren (⏳ {pending})", "✏️ Vragen maken en bewerken",
+                                          f"🗄️ Archief ({len(archive)})"])
+        with review:
+            # hetzelfde scherm als beheer.py, maar op de eigen vragen van leraren
+            ReviewScreen(self._controller.review_source(), key="own-review").render()
+        with make:
+            self._render_form_and_list()
+        with archived:
+            if not archive:
+                st.caption("Het archief is leeg.")
+            for question in archive:
+                self._archive_card(question)
+
+    def _render_form_and_list(self) -> None:
         left, right = st.columns([3, 2], gap="large")
         with left:
             self._render_form()
         with right:
             if self._controller.is_admin():
-                self._render_admin_lists()
+                st.subheader("Alle eigen vragen")
+                self._render_filtered_list()
             else:
                 self._render_list(self._controller.own_questions(), "Mijn vragen", "mine")
             self._render_backup()
@@ -45,18 +66,14 @@ class OwnQuestionsView:
         k = f"own-{st.session_state.get(FORM_KEY, 0)}-{editing or 'nieuw'}-"
         names = self._controller.method_name
         methods = self._controller.method_ids()
-        start = draft or OwnQuestionDraft("", 2, methods[0])
+        start = draft or OwnQuestionDraft("", 2, ())
 
         integrand = st.text_input("Functie onder het integraalteken (LaTeX)", value=start.integrand,
                                   key=k + "f", placeholder=r"bv. x^2 e^{x^3}   of   \frac{1}{x^2+4}")
         if integrand.strip():
             st.latex(rf"\int {integrand}\,dx")
         difficulty = st.slider("Niveau", 1, 5, start.difficulty, key=k + "level")
-        best = st.selectbox("Beste methode", methods, format_func=names, key=k + "best",
-                            index=methods.index(start.best_method) if start.best_method in methods else 0)
-        slower = st.multiselect("Werkt ook, maar trager (gedeeltelijke score)",
-                                [m for m in methods if m != best], format_func=names, key=k + "slow",
-                                default=[m for m in start.slower_methods if m in methods and m != best])
+        scores = self._render_scores(start, methods, k)
         method_hint = st.text_input("Hint bij de methodekeuze (niet verplicht)", value=start.method_hint,
                                     key=k + "mhint", placeholder="bv. Wat is de afgeleide van $x^3$?")
         primitive = st.text_input("Primitieve (LaTeX, leeg = enkel de methode vragen)",
@@ -66,10 +83,17 @@ class OwnQuestionsView:
         primitive_hint = st.text_input("Hint bij de primitieve (niet verplicht)",
                                        value=start.primitive_hint, key=k + "phint")
 
-        new = OwnQuestionDraft(integrand, difficulty, best, tuple(slower), method_hint,
+        new = OwnQuestionDraft(integrand, difficulty, scores, method_hint,
                                primitive, primitive_hint, start.extra_targets)
+        try:
+            new.check_scores()
+            ready = bool(integrand.strip())
+        except ValueError as error:
+            if scores:
+                st.warning(str(error))
+            ready = False
         with st.container(horizontal=True):
-            if st.button("Controleren", icon="🔍", key=k + "check", disabled=not integrand.strip()):
+            if st.button("Controleren", icon="🔍", key=k + "check", disabled=not ready):
                 if (error := self._controller.check_own_question(new)) is None:
                     st.success("In orde: de app kan de integraal lezen"
                                + (" en de primitieve klopt." if primitive.strip() else "."))
@@ -77,7 +101,7 @@ class OwnQuestionsView:
                     st.error(error)
             if editing:
                 if st.button("Wijzigingen bewaren", type="primary", icon="💾", key=k + "save",
-                             disabled=not integrand.strip()):
+                             disabled=not ready):
                     if self._controller.handle_update_own_question(new):
                         self._next_round()
                     st.rerun()
@@ -86,7 +110,7 @@ class OwnQuestionsView:
                     self._next_round()
                     st.rerun()
             elif st.button("Toevoegen", type="primary", icon="➕", key=k + "add",
-                           disabled=not integrand.strip()):
+                           disabled=not ready):
                 if self._controller.handle_add_own_question(new):
                     self._next_round()
                 st.rerun()
@@ -100,29 +124,28 @@ class OwnQuestionsView:
                    "primitieve nagekeken (afgeleide = integrand); leerlingen mogen elke vorm "
                    "intypen die gelijk is op een constante na.")
 
+    def _render_scores(self, start: OwnQuestionDraft, methods: list[str], k: str) -> tuple[tuple[str, float], ...]:
+        """Welke methoden aanvaard worden, en hoeveel punten elk oplevert."""
+        names = self._controller.method_name
+        known = dict(start.scores)
+        chosen = st.multiselect(
+            "Aanvaarde methoden", methods, default=[m for m, _ in start.ordered_scores() if m in methods],
+            format_func=names, key=k + "methods", placeholder="Kies de methode(n) die werken",
+            help="Geef per methode een score. 100% = volle punten (meer methoden mag), "
+                 "bv. 80% voor een methode die werkt maar trager is.")
+        scores = []
+        for number, method in enumerate(chosen):
+            default = known.get(method, 1.0 if number == 0 else SLOWER_QUALITY)
+            percent = st.slider(f"Score voor {names(method)}", 5, 100, int(round(default * 100)), step=5,
+                                format="%d%%", key=k + "score-" + method)
+            scores.append((method, percent / 100))
+        return tuple(scores)
+
     @staticmethod
     def _next_round() -> None:
         st.session_state[FORM_KEY] = st.session_state.get(FORM_KEY, 0) + 1
 
     # ---------- lijsten ----------
-    def _render_admin_lists(self) -> None:
-        queue = self._controller.review_queue()
-        archive = self._controller.archived_questions()
-        review, everything, archived = st.tabs([f"⏳ Te controleren ({len(queue)})",
-                                                "📚 Alle eigen vragen", f"🗄️ Archief ({len(archive)})"])
-        with review:
-            if not queue:
-                st.caption("Niets te controleren. 🎉")
-            for question in queue:
-                self._card(question, "rev", review_buttons=True)
-        with everything:
-            self._render_filtered_list()
-        with archived:
-            if not archive:
-                st.caption("Het archief is leeg.")
-            for question in archive:
-                self._archive_card(question)
-
     def _render_filtered_list(self) -> None:
         questions = self._controller.own_questions()
         owners = {q.owner: self._controller.owner_name(q) for q in questions}
@@ -145,7 +168,7 @@ class OwnQuestionsView:
         for question in questions:
             self._card(question, prefix)
 
-    def _card(self, own: OwnQuestion, prefix: str, review_buttons: bool = False) -> None:
+    def _card(self, own: OwnQuestion, prefix: str) -> None:
         question, key = own.question, f"{prefix}-{own.id}"
         with st.container(border=True):
             st.latex(question.integral.latex())
@@ -155,18 +178,7 @@ class OwnQuestionsView:
                        f"{self._controller.owner_name(own)}")
             if own.status is ReviewStatus.REJECTED and own.review_note:
                 st.warning(f"Opmerking van de beheerder: {own.review_note}", icon="💬")
-            if review_buttons:
-                self._details(own)
             with st.container(horizontal=True):
-                if review_buttons:
-                    if st.button("Goedkeuren", key=f"ok-{key}", icon="✅", type="primary"):
-                        self._controller.handle_approve(own.id)
-                        st.rerun()
-                    with st.popover("Afwijzen", icon="❌"):
-                        note = st.text_area("Waarom? (ziet de leraar)", key=f"note-{key}")
-                        if st.button("Afwijzen", key=f"no-{key}"):
-                            self._controller.handle_reject(own.id, note)
-                            st.rerun()
                 if self._controller.can_edit_in_form(own.id) and st.button(
                         "Bewerken", key=f"edit-{key}", icon="✏️", type="tertiary"):
                     self._controller.handle_start_editing(own.id)
@@ -177,25 +189,6 @@ class OwnQuestionsView:
                     st.rerun()
                 if self._controller.is_admin() and self._controller.teachers():
                     self._owner_picker(own, key)
-
-    def _details(self, own: OwnQuestion) -> None:
-        """Wat de leerling krijgt, zodat de beheerder kan beoordelen zonder te bewerken."""
-        with st.expander("Details"):
-            for number, step in enumerate(own.question.steps(), start=1):
-                st.markdown(f"**Stap {number}:** {step.prompt_latex}")
-                for line in self._step_lines(step):
-                    st.markdown(f"- {line}")
-
-    def _step_lines(self, step) -> list[str]:
-        lines = []
-        for accepted in getattr(step, "accepted", ()):  # methodestap
-            lines.append(f"{self._controller.method_name(accepted.method_id)} "
-                         f"(score {accepted.quality:.0%})")
-        if (expected := getattr(step, "expected", None)) is not None:  # primitieve
-            lines.append(f"verwacht: ${expected.latex()}$")
-        for n in range(step.hint_count()):
-            lines.append(f"💡 hint: {step.hint(n).text_latex}")
-        return lines
 
     def _owner_picker(self, own: OwnQuestion, key: str) -> None:
         teachers = self._controller.teachers()

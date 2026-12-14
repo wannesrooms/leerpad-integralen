@@ -12,6 +12,7 @@ from model.questions import OwnQuestion, Question
 from model.quiz import Quiz
 from service import AccountService, QuizService
 from service.own_questions import OwnQuestionDraft
+from service.own_review import OwnQuestionReviewSource
 
 
 class TeacherController:
@@ -168,6 +169,10 @@ class TeacherController:
     def my_questions(self) -> tuple[OwnQuestion, ...]:
         """Enkel de vragen die deze leraar zelf maakte (ook voor de beheerder)."""
         return tuple(q for q in self.own_questions() if q.owner == self._teacher.username)
+
+    def review_source(self) -> OwnQuestionReviewSource:
+        """De eigen vragen voor het controlescherm (zelfde scherm als beheer.py)."""
+        return OwnQuestionReviewSource(self._service, self._teacher, owner_name=self.name_of)
 
     def review_queue(self) -> tuple[OwnQuestion, ...]:
         return self._service.review_queue(self._teacher) if self.is_admin() else ()

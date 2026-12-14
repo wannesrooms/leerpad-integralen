@@ -15,15 +15,17 @@ from dataclasses import dataclass, field
 from typing import Any
 
 PREFIX = "eigen-"
-SLOWER_QUALITY = 0.8  # score voor een methode die werkt maar trager is
+SLOWER_QUALITY = 0.8  # standaardscore voor een methode die werkt maar trager is
+SLOWER_FEEDBACK = "Dit werkt ook, maar er is een snellere methode."
 
 
 @dataclass(frozen=True)
 class OwnQuestionDraft:
     integrand: str                         # LaTeX van f(x), zonder \int en dx
     difficulty: int
-    best_method: str                       # methode-id
-    slower_methods: tuple[str, ...] = ()   # werken ook, maar trager (gedeeltelijke score)
+    # aanvaarde methoden met hun score: ((methode-id, score), ...). 1.0 = volle punten,
+    # 0.8 = werkt maar trager, ... Minstens één methode krijgt de volle punten (meer mag).
+    scores: tuple[tuple[str, float], ...]
     method_hint: str = ""
     primitive: str = ""                    # LaTeX; leeg = enkel de methode vragen
     primitive_hint: str = ""
@@ -35,10 +37,9 @@ class OwnQuestionDraft:
     def to_record(self, question_id: str) -> dict[str, Any]:
         if not self.integrand.strip():
             raise ValueError("Vul de functie onder het integraalteken in.")
-        accepted = [{"method": self.best_method, "quality": 1.0}]
-        accepted += [{"method": m, "quality": SLOWER_QUALITY,
-                      "feedback": "Dit werkt ook, maar er is een snellere methode."}
-                     for m in self.slower_methods if m != self.best_method]
+        self.check_scores()
+        accepted = [{"method": m, "quality": round(q, 2)} | ({} if q == 1.0 else {"feedback": SLOWER_FEEDBACK})
+                    for m, q in self.ordered_scores()]
         steps: list[dict[str, Any]] = [{
             "kind": "method",
             "prompt": "Welke methode is hier het meest geschikt?",
@@ -52,7 +53,8 @@ class OwnQuestionDraft:
                 "expected": self.primitive.strip(),
                 "hints": _hints(self.primitive_hint),
             })
-        targets = [self.best_method] + [m for m in self.extra_targets if m != self.best_method]
+        best = self.full_score_methods()
+        targets = best + [m for m in self.extra_targets if m not in best]
         return {
             "id": question_id,
             "integral": self.integral_latex(),
@@ -76,21 +78,41 @@ class OwnQuestionDraft:
         integral = str(record.get("integral", "")).strip()
         if not (integral.startswith(r"\int") and integral.endswith(r"\,dx")):
             return None
-        accepted = sorted(steps[0].get("accepted", []), key=lambda a: -float(a.get("quality", 0)))
+        accepted = steps[0].get("accepted", [])
         if not accepted:
             return None
-        best = accepted[0]["method"]
+        scores = tuple((a["method"], float(a.get("quality", 1.0))) for a in accepted)
+        best = {m for m, q in scores if q == 1.0}
         final = steps[1] if len(steps) == 2 else {}
         return cls(
             integrand=integral[len(r"\int"):-len(r"\,dx")].strip(),
             difficulty=int(record.get("difficulty", 2)),
-            best_method=best,
-            slower_methods=tuple(a["method"] for a in accepted[1:]),
+            scores=scores,
             method_hint=_first_hint(steps[0]),
             primitive=str(final.get("expected", "")),
             primitive_hint=_first_hint(final),
-            extra_targets=tuple(m for m in record.get("target_methods", []) if m != best),
+            extra_targets=tuple(m for m in record.get("target_methods", []) if m not in best),
         )
+
+    # ---------- scores ----------
+    def ordered_scores(self) -> list[tuple[str, float]]:
+        """Hoogste score eerst (de eerste met 1.0 noemt de app 'de snelste')."""
+        return sorted(self.scores, key=lambda item: -item[1])
+
+    def full_score_methods(self) -> list[str]:
+        return [m for m, q in self.ordered_scores() if q == 1.0]
+
+    def check_scores(self) -> None:
+        """ValueError als de scores niet kloppen (met een uitleg voor de leraar)."""
+        if not self.scores:
+            raise ValueError("Kies minstens één methode.")
+        methods = [m for m, _ in self.scores]
+        if len(set(methods)) != len(methods):
+            raise ValueError("Elke methode mag maar één keer voorkomen.")
+        if any(not 0 < q <= 1 for _, q in self.scores):
+            raise ValueError("Een score ligt tussen 1% en 100%.")
+        if not self.full_score_methods():
+            raise ValueError("Minstens één methode moet de volle score (100%) krijgen.")
 
 
 def _hints(text: str) -> list[dict[str, Any]]:

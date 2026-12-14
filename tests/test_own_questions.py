@@ -16,7 +16,7 @@ def own_service(toolbox, bank, tmp_path):
 
 
 DRAFT = OwnQuestionDraft(integrand=r"3x^2\cos(x^3)", difficulty=2,
-                         best_method="substitutie-afgeleide", method_hint="Leid $x^3$ af.",
+                         scores=(("substitutie-afgeleide", 1.0),), method_hint="Leid $x^3$ af.",
                          primitive=r"\sin(x^3)")
 KARIN = Teacher("karin", "Karin")
 
@@ -29,7 +29,7 @@ def test_record_has_the_same_format_as_the_bank():
 
 
 def test_without_primitive_only_the_method_is_asked():
-    record = OwnQuestionDraft("x", 1, "grondformule").to_record("eigen-002")
+    record = OwnQuestionDraft("x", 1, (("grondformule", 1.0),)).to_record("eigen-002")
     assert [s["kind"] for s in record["steps"]] == ["method"]
     assert record["skill"] == "method_choice"
 
@@ -58,7 +58,7 @@ def test_add_own_question_is_saved_and_used(own_service, tmp_path):
 
 
 def test_wrong_primitive_is_refused(own_service):
-    wrong = OwnQuestionDraft(r"3x^2\cos(x^3)", 2, "substitutie-afgeleide", primitive=r"\cos(x^3)")
+    wrong = OwnQuestionDraft(r"3x^2\cos(x^3)", 2, (("substitutie-afgeleide", 1.0),), primitive=r"\cos(x^3)")
     with pytest.raises(ValueError, match="klopt niet"):
         own_service.add_own_question(wrong, KARIN)
     assert own_service.own_questions() == ()
@@ -66,7 +66,7 @@ def test_wrong_primitive_is_refused(own_service):
 
 def test_unreadable_latex_is_refused(own_service):
     with pytest.raises(ValueError):
-        own_service.add_own_question(OwnQuestionDraft(r"\frac{1}{", 2, "grondformule"), KARIN)
+        own_service.add_own_question(OwnQuestionDraft(r"\frac{1}{", 2, (("grondformule", 1.0),)), KARIN)
 
 
 # ---------- stap 6b: bewaren en terugzetten ----------
@@ -85,7 +85,7 @@ def test_export_and_import_into_an_empty_store(own_service, toolbox, bank, tmp_p
 
 def test_import_reports_bad_questions_and_keeps_the_good(own_service):
     good = DRAFT.to_record("eigen-001")
-    bad = OwnQuestionDraft(r"3x^2\cos(x^3)", 2, "substitutie-afgeleide",
+    bad = OwnQuestionDraft(r"3x^2\cos(x^3)", 2, (("substitutie-afgeleide", 1.0),),
                            primitive=r"\cos(x^3)").to_record("eigen-002")
     bad["integral"] = r"\int 3x^2\cos(x^3) + 0\,dx"     # andere integraal, foute primitieve
     import json
