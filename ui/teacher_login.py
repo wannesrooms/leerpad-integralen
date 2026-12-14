@@ -20,6 +20,7 @@ import streamlit as st
 
 from model.accounts import Access, AccessGate, AccountError, Teacher
 from ui.app_setup import build_accounts, secret, storage
+from ui.manual import manual_button
 
 GATE = "leraar_toegang"        # session_state: algemeen wachtwoord ingevuld
 LOGGED_IN = "leraar_ingelogd"  # session_state: de ingelogde Teacher
@@ -46,6 +47,7 @@ def current_teacher() -> Teacher | None:
         _name_and_pin()
     else:
         _shared_password(door)
+    manual_button(key="handleiding-login")
     st.caption("Ben je leerling? [Ga naar de quiz](/)")
     return None
 
@@ -99,6 +101,7 @@ def account_sidebar(teacher: Teacher) -> None:
     """Wie is er ingelogd, en de knop om uit te loggen."""
     role = "beheerder" if teacher.is_admin else "leraar"
     st.sidebar.caption(f"Ingelogd als **{teacher.name}** ({role})")
+    manual_button(st.sidebar, key="handleiding-zijbalk")
     if st.session_state.get(LOGGED_IN) and st.sidebar.button("Uitloggen"):
         st.session_state.pop(LOGGED_IN)
         st.session_state.pop(GATE, None)

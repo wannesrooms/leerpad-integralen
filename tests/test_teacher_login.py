@@ -77,3 +77,12 @@ def test_admin_password_gives_the_admin_screen():
     labels = [t.label for t in at.tabs]
     assert any("Controleren" in label for label in labels)
     assert any("Leraren" in label for label in labels)
+
+
+def test_manual_download_on_login_screen():
+    at = AppTest.from_file(TEACHER, default_timeout=TIMEOUT)
+    for section, values in SECRETS.items():
+        at.secrets[section] = values
+    at.run()
+    assert not at.exception
+    assert any(w.proto.label.startswith("📄 Handleiding") for w in at.get("download_button"))

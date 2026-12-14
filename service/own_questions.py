@@ -26,6 +26,9 @@ class OwnQuestionDraft:
     # aanvaarde methoden met hun score: ((methode-id, score), ...). 1.0 = volle punten,
     # 0.8 = werkt maar trager, ... Minstens één methode krijgt de volle punten (meer mag).
     scores: tuple[tuple[str, float], ...]
+    # feedback voor de leerling bij een methode met een lagere score: ((methode-id, tekst), ...).
+    # Leeg of ontbrekend = de standaardtekst SLOWER_FEEDBACK.
+    feedback: tuple[tuple[str, str], ...] = ()
     method_hint: str = ""
     primitive: str = ""                    # LaTeX; leeg = enkel de methode vragen
     primitive_hint: str = ""
@@ -38,7 +41,7 @@ class OwnQuestionDraft:
         if not self.integrand.strip():
             raise ValueError("Vul de functie onder het integraalteken in.")
         self.check_scores()
-        accepted = [{"method": m, "quality": round(q, 2)} | ({} if q == 1.0 else {"feedback": SLOWER_FEEDBACK})
+        accepted = [{"method": m, "quality": round(q, 2)} | ({} if q == 1.0 else {"feedback": self.feedback_for(m)})
                     for m, q in self.ordered_scores()]
         steps: list[dict[str, Any]] = [{
             "kind": "method",
@@ -82,12 +85,16 @@ class OwnQuestionDraft:
         if not accepted:
             return None
         scores = tuple((a["method"], float(a.get("quality", 1.0))) for a in accepted)
+        feedback = tuple((a["method"], str(a["feedback"])) for a in accepted
+                         if a.get("feedback") and a["feedback"] != SLOWER_FEEDBACK
+                         and float(a.get("quality", 1.0)) < 1.0)
         best = {m for m, q in scores if q == 1.0}
         final = steps[1] if len(steps) == 2 else {}
         return cls(
             integrand=integral[len(r"\int"):-len(r"\,dx")].strip(),
             difficulty=int(record.get("difficulty", 2)),
             scores=scores,
+            feedback=feedback,
             method_hint=_first_hint(steps[0]),
             primitive=str(final.get("expected", "")),
             primitive_hint=_first_hint(final),
@@ -98,6 +105,10 @@ class OwnQuestionDraft:
     def ordered_scores(self) -> list[tuple[str, float]]:
         """Hoogste score eerst (de eerste met 1.0 noemt de app 'de snelste')."""
         return sorted(self.scores, key=lambda item: -item[1])
+
+    def feedback_for(self, method_id: str) -> str:
+        """De feedback bij deze methode (standaardtekst als de leraar niets invulde)."""
+        return dict(self.feedback).get(method_id, "").strip() or SLOWER_FEEDBACK
 
     def full_score_methods(self) -> list[str]:
         return [m for m, q in self.ordered_scores() if q == 1.0]

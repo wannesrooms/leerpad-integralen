@@ -395,3 +395,24 @@ def test_review_source_for_own_questions(service):
     source.remove(first.id)                                   # = archiveren
     assert source.ids() == [second.id]
     assert ids(service.archived_questions(ADMIN)) == {first.id}
+
+
+# ---------- feedback bij een lagere score (stap 10) ----------
+def test_feedback_for_a_lower_score_reaches_the_student(service):
+    from model.questions import Response
+    draft = OwnQuestionDraft(r"\frac{1}{x}", 1, (("grondformule", 1.0), ("partiele-integratie", 0.5)),
+                             feedback=(("partiele-integratie", "Kan, maar het is een grondintegraal."),))
+    record = draft.to_record("eigen-001")
+    assert record["steps"][0]["accepted"][1]["feedback"] == "Kan, maar het is een grondintegraal."
+    assert OwnQuestionDraft.from_record(record) == draft
+
+    question = service.add_own_question(draft, KARIN)
+    evaluation = question.steps()[0].grade(Response("partiele-integratie"))
+    assert evaluation.score == pytest.approx(0.5)
+    assert evaluation.feedback.startswith("Kan, maar het is een grondintegraal.")
+
+
+def test_empty_feedback_uses_the_standard_text():
+    from service.own_questions import SLOWER_FEEDBACK
+    draft = OwnQuestionDraft("x", 1, (("grondformule", 1.0), ("carnot", 0.8)), feedback=(("carnot", "  "),))
+    assert draft.to_record("eigen-001")["steps"][0]["accepted"][1]["feedback"] == SLOWER_FEEDBACK

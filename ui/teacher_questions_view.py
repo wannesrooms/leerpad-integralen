@@ -73,7 +73,7 @@ class OwnQuestionsView:
         if integrand.strip():
             st.latex(rf"\int {integrand}\,dx")
         difficulty = st.slider("Niveau", 1, 5, start.difficulty, key=k + "level")
-        scores = self._render_scores(start, methods, k)
+        scores, feedback = self._render_scores(start, methods, k)
         method_hint = st.text_input("Hint bij de methodekeuze (niet verplicht)", value=start.method_hint,
                                     key=k + "mhint", placeholder="bv. Wat is de afgeleide van $x^3$?")
         primitive = st.text_input("Primitieve (LaTeX, leeg = enkel de methode vragen)",
@@ -83,7 +83,7 @@ class OwnQuestionsView:
         primitive_hint = st.text_input("Hint bij de primitieve (niet verplicht)",
                                        value=start.primitive_hint, key=k + "phint")
 
-        new = OwnQuestionDraft(integrand, difficulty, scores, method_hint,
+        new = OwnQuestionDraft(integrand, difficulty, scores, feedback, method_hint,
                                primitive, primitive_hint, start.extra_targets)
         try:
             new.check_scores()
@@ -124,7 +124,8 @@ class OwnQuestionsView:
                    "primitieve nagekeken (afgeleide = integrand); leerlingen mogen elke vorm "
                    "intypen die gelijk is op een constante na.")
 
-    def _render_scores(self, start: OwnQuestionDraft, methods: list[str], k: str) -> tuple[tuple[str, float], ...]:
+    def _render_scores(self, start: OwnQuestionDraft, methods: list[str], k: str
+                       ) -> tuple[tuple[tuple[str, float], ...], tuple[tuple[str, str], ...]]:
         """Welke methoden aanvaard worden, en hoeveel punten elk oplevert."""
         names = self._controller.method_name
         known = dict(start.scores)
@@ -132,14 +133,21 @@ class OwnQuestionsView:
             "Aanvaarde methoden", methods, default=[m for m, _ in start.ordered_scores() if m in methods],
             format_func=names, key=k + "methods", placeholder="Kies de methode(n) die werken",
             help="Geef per methode een score. 100% = volle punten (meer methoden mag), "
-                 "bv. 80% voor een methode die werkt maar trager is.")
-        scores = []
+                 "bv. 80% voor een methode die werkt maar trager is. Bij een lagere score "
+                 "kun je feedback voor de leerling schrijven.")
+        scores, feedback = [], []
         for number, method in enumerate(chosen):
             default = known.get(method, 1.0 if number == 0 else SLOWER_QUALITY)
             percent = st.slider(f"Score voor {names(method)}", 5, 100, int(round(default * 100)), step=5,
                                 format="%d%%", key=k + "score-" + method)
             scores.append((method, percent / 100))
-        return tuple(scores)
+            if percent < 100:  # lagere score: wat zeg je tegen de leerling?
+                text = st.text_input(f"Feedback als de leerling {names(method)} kiest", key=k + "fb-" + method,
+                                     value=dict(start.feedback).get(method, SLOWER_FEEDBACK),
+                                     help="De leerling ziet dit na het antwoord, gevolgd door "
+                                          "'Sneller: ...' met de methode die 100% krijgt.")
+                feedback.append((method, text))
+        return tuple(scores), tuple(feedback)
 
     @staticmethod
     def _next_round() -> None:

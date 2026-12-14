@@ -20,6 +20,7 @@ from ui.theme import badges, hero
 
 ICONS = {Verdict.CORRECT: "✅", Verdict.PARTIAL: "🟡", Verdict.WRONG: "❌"}
 MODES = {False: "Methode + primitieve", True: "Enkel methode kiezen"}
+HELP_URL = "/methoden"  # de hulppagina (ui/help_view.py); opent in een nieuw tabblad
 
 
 class StudentView:
@@ -41,6 +42,7 @@ class StudentView:
     def _render_profile_sidebar(self) -> None:
         profile = self._controller.profile()
         with st.sidebar:
+            st.link_button("📘 Uitleg bij de methoden", HELP_URL, width="stretch")
             st.header("Jouw profiel")
             if profile is None:
                 st.caption("Start een quiz om je profiel op te bouwen.")
@@ -105,6 +107,8 @@ class StudentView:
                 "3. Vast? Vraag een **hint** (kost een beetje score).\n"
                 "4. De vragen passen zich aan **je niveau** aan."
             )
+            st.link_button("📘 Uitleg bij alle methoden", HELP_URL, width="stretch",
+                           help="Opent in een nieuw tabblad: per methode wanneer je ze gebruikt, met voorbeelden.")
             st.caption(f"{self._controller.question_count()} vragen in de vragenbank, "
                        f"waarvan {self._controller.question_count(True)} met een methodekeuze.")
 
