@@ -212,7 +212,7 @@
             "t = tan x",
             "t=tanx"
           ],
-          "when_to_use": "Er komen enkel tangensen voor (eventueel met machten), of een uitdrukking in sin²x, cos²x en sin x cos x. Dan is dx = dt/(1 + t²).",
+          "when_to_use": "Er komen enkel tangensen voor (eventueel met machten), of sin x en cos x staan er enkel in het kwadraat (sin²x, cos²x, sin x cos x). Handig bij even machten.",
           "example_latex": "\\int \\tan^3 x\\,dx"
         },
         {
@@ -223,7 +223,7 @@
             "universele substitutie",
             "halve hoek"
           ],
-          "when_to_use": "Rationale functie in sin x en cos x waarbij niets eenvoudigers lukt: sin x = 2t/(1 + t²), cos x = (1 - t²)/(1 + t²), dx = 2 dt/(1 + t²). Je krijgt een rationale functie in t.",
+          "when_to_use": "sin x en cos x staan er tot de eerste macht (geen kwadraten) en niets eenvoudigers lukt. Je krijgt een rationale functie in t.",
           "example_latex": "\\int \\frac{1}{1+\\cos x}\\,dx",
           "related": [
             "partieelbreuken"

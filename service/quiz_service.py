@@ -112,22 +112,6 @@ class QuizService:
         self._sync_own()
         return self._by_id.get(question_id)
 
-    def method_examples(self, method_id: str, limit: int = 2) -> list[tuple[str, str]]:
-        """Voorbeelden voor de hulppagina: (integraal, primitieve) uit de goedgekeurde vragenbank.
-
-        Vragen waarin deze methode de (enige) doelmethode is, de makkelijkste eerst.
-        """
-        found = []
-        for question in sorted(self._bank, key=lambda q: (q.difficulty, q.id)):
-            if not question.approved or question.target_methods != frozenset({method_id}):
-                continue
-            final = next((s for s in question.steps() if isinstance(s, ExpressionStep)), None)
-            if final is not None and final.up_to_constant:
-                found.append((question.integral.latex(), final.expected.latex()))
-            if len(found) == limit:
-                break
-        return found
-
     @staticmethod
     def strategies() -> dict[str, str]:
         """{interne naam: label} voor een keuzelijst; de eerste is de standaard."""

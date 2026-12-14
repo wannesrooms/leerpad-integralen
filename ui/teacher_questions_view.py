@@ -12,7 +12,7 @@ from __future__ import annotations
 import streamlit as st
 
 from model.questions import OwnQuestion, ReviewStatus
-from service.own_questions import SLOWER_QUALITY, OwnQuestionDraft
+from service.own_questions import SLOWER_FEEDBACK, SLOWER_QUALITY, OwnQuestionDraft
 from ui.review_screen import ReviewScreen
 from ui.teacher_controller import TeacherController
 
@@ -64,7 +64,6 @@ class OwnQuestionsView:
             editing = None
         st.subheader(f"Vraag {editing} bewerken" if editing else "Nieuwe vraag")
         k = f"own-{st.session_state.get(FORM_KEY, 0)}-{editing or 'nieuw'}-"
-        names = self._controller.method_name
         methods = self._controller.method_ids()
         start = draft or OwnQuestionDraft("", 2, ())
 

@@ -17,19 +17,22 @@ help_page()
 """
 
 
-def test_method_examples_come_from_the_bank(service):
-    examples = service.method_examples("partiele-integratie")
-    assert examples, "partiële integratie heeft goedgekeurde voorbeelden"
-    assert all(integral and primitive for integral, primitive in examples)
-    assert len(examples) <= 2
-
-
 def test_help_page_lists_the_methods():
     at = AppTest.from_string(HELP_SCRIPT, default_timeout=TIMEOUT).run()
     assert not at.exception
     text = " ".join(str(m.value) for m in at.markdown)
     assert "Partiële integratie" in text or "partiële integratie" in text.lower()
     assert len(at.expander) >= 4
+    assert len(at.tabs) == 2                              # methoden + toolbox
+    assert any("Toolbox" in str(m.value) or "type integrand" in str(m.value) for m in at.markdown)
+
+
+def test_help_page_shows_worked_steps_and_the_comparison():
+    at = AppTest.from_string(HELP_SCRIPT, default_timeout=TIMEOUT).run()
+    text = " ".join(str(m.value) for m in at.markdown)
+    assert "Stap 1." in text                              # uitwerking in tussenstappen
+    assert "t = tan x of t = tan(x/2)?" in text           # het verschil tussen beide methoden
+    assert not any(str(x.value) == r"\int e^x\sin x\,dx" for x in at.get("latex"))
 
 
 def test_help_page_search_filters_methods():

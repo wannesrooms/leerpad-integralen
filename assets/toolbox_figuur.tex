@@ -1,0 +1,97 @@
+% Toolbox van integratiemethoden (figuur van de student).
+% Compileer met pdflatex; voor de app: pdftoppm -png -r 200 toolbox_figuur.pdf toolbox
+\documentclass[border=6pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta}
+% --- definities die de figuur nodig heeft ---
+\definecolor{kalg}{HTML}{0F6E78}   % petrol: algemeen
+\definecolor{kgon}{HTML}{2B6CB0}   % blauw: goniometrisch
+\definecolor{krat}{HTML}{B7791F}   % oker: rationaal
+\definecolor{kirr}{HTML}{2F855A}   % groen: irrationaal
+\newcolumntype{H}{>{\raggedright\arraybackslash}p{3.75cm}@{\hspace{0.3cm}}}
+\newcolumntype{M}{>{\raggedright\arraybackslash\hangindent=1.1em\hangafter=1}p{4.25cm}}
+\newcommand{\herk}[1]{#1}
+\newcommand{\dan}{$\Rightarrow$\ }
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  kaart/.style={draw=#1, line width=0.9pt, rounded corners=4pt, fill=#1!5,
+                inner sep=6pt, text width=8.3cm, align=left},
+  kop/.style={fill=#1, text=white, font=\sffamily\bfseries, rounded corners=3pt,
+              inner sep=5pt, text width=8.3cm, align=center},
+  link/.style={-{Stealth[length=3mm]}, line width=0.9pt, draw=black!55},
+  linktekst/.style={font=\sffamily\scriptsize, text=black!70, fill=white,
+                    inner sep=2pt, align=center},
+]
+
+% ---------- titel ----------
+\node[font=\sffamily\bfseries\Large] (titel) at (9.45,1.9) {Toolbox: integratiemethoden};
+\node[font=\sffamily\footnotesize, text=black!60, below=1pt of titel]
+  {Herken eerst het type integrand, kies dan de methode.};
+
+% ---------- 1. Algemeen ----------
+\node[kop=kalg, anchor=north west] (kalg) at (0,0) {1. Algemeen: altijd eerst checken};
+\node[kaart=kalg, anchor=north, yshift=1pt] (alg) at (kalg.south) {%
+\begin{tabular}{@{}H@{}M@{}}
+\herk{Kan het eenvoudiger?}   & \dan Herschrijven, vereenvoudigen \\[4pt]
+\herk{Staat er een grondintegraal?} & \dan Grondintegraal herkennen \\[4pt]
+\herk{Een som van termen}     & \dan Opsplitsen in een som \\[4pt]
+\herk{Is iets de afgeleide van iets anders?} & \dan Substitutie $t=f(x)$ \\[4pt]
+\herk{$f(ax+b)$}              & \dan Lineaire substitutie $t=ax+b$ \\[4pt]
+\herk{$ax^2+bx+c$ in noemer of wortel} & \dan Kwadraat afsplitsen \\[4pt]
+\herk{Twee functies maal elkaar} & \dan Partiële integratie (proberen) \\[4pt]
+\herk{$\ln x$ of $\operatorname{Bgtan} x$ alleen} & \dan Partiële integratie met factor 1 \\[4pt]
+\herk{Zelfde soort na afleiden en integreren ($e^x\sin x$)} & \dan Twee keer partiële integratie, oplossen naar $I$
+\end{tabular}};
+
+% ---------- 2. Goniometrisch ----------
+\node[kop=kgon, anchor=north west] (kgon) at ($(alg.south west)+(0,-1.9)$) {2. Goniometrische functies};
+\node[kaart=kgon, anchor=north, yshift=1pt] (gon) at (kgon.south) {%
+\begin{tabular}{@{}H@{}M@{}}
+\herk{$\sin^2x$ en $\cos^2x$ samen} & \dan Grondformule $\sin^2x+\cos^2x=1$ \\[4pt]
+\herk{$\sin(ax)\cos(bx)$}       & \dan Formules van Simpson \\[4pt]
+\herk{Oneven macht van $\sin x$ of $\cos x$} & \dan Grondformule + substitutie \\[4pt]
+\herk{Even machten in de teller ($\sin^2x$, $\cos^4x$)} & \dan Formules van Carnot (+ grondformule) \\[4pt]
+\herk{$\tan^2x$ of $\cot^2x$}   & \dan $1+\tan^2x=\frac{1}{\cos^2x}$, $1+\cot^2x=\frac{1}{\sin^2x}$ \\[6pt]
+\herk{Enkel kwadraten, even machten in de noemer} & \dan Substitutie $t=\tan x$, $dx=\frac{dt}{1+t^2}$ \\[6pt]
+\herk{$\sin x$, $\cos x$ zonder machten, andere getallen} & \dan t-formules: $t=\tan\frac{x}{2}$ (proberen)
+\end{tabular}};
+
+% ---------- 3. Rationaal ----------
+\node[kop=krat, anchor=north west] (krat) at (10.3,0) {3. Rationale functies $T(x)/N(x)$};
+\node[kaart=krat, anchor=north, yshift=1pt] (rat) at (krat.south) {%
+\begin{tabular}{@{}H@{}M@{}}
+\multicolumn{2}{@{}l@{}}{\textbf{Stap 1}} \\
+\herk{$\text{graad}(T)\geq\text{graad}(N)$} & \dan Euclidische deling: $\dfrac{T}{N}=Q+\dfrac{R}{N}$ \\[6pt]
+\herk{Teller lijkt op de afgeleide van de noemer} & \dan Teller opsplitsen: $N'$ + rest \\[4pt]
+\multicolumn{2}{@{}l@{}}{\textbf{Stap 2: noemer ontbinden, partieelbreuken}} \\
+\herk{Enkelvoudige factoren $\frac{A}{x-b}$} & \dan Partieelbreuken, geeft $\ln|x-b|$ \\[8pt]
+\herk{Herhaalde factoren $\frac{B}{(x-b)^2}$} & \dan Partieelbreuken (herhaalde factoren) \\[8pt]
+\herk{Factor $cx^2+dx+e$ zonder nulpunten} & \dan Partieelbreuken met kwadratische factor, dan $\operatorname{Bgtan}$
+\end{tabular}};
+
+% ---------- 4. Irrationaal ----------
+\node[kop=kirr, anchor=north west] (kirr) at (kgon.north west -| krat.west) {4. Irrationale functies (wortels)};
+\node[kaart=kirr, anchor=north, yshift=1pt] (irr) at (kirr.south) {%
+\begin{tabular}{@{}H@{}M@{}}
+\herk{Eerste poging (kort proberen)} & \dan $t=$ wat onder de wortel staat \\[4pt]
+\herk{$\sqrt{ax+b}$ en andere wortels} & \dan $t=\sqrt{\ldots}$: de hele wortel \\[4pt]
+\herk{$\sqrt{a^2-x^2}$} & \dan $x=a\sin t$ \\[4pt]
+\herk{$\sqrt{a^2+x^2}$} & \dan $x=a\tan t$ \\[4pt]
+\herk{$\sqrt{x^2-a^2}$} & \dan $x=\frac{a}{\cos t}$
+\end{tabular}};
+
+% ---------- verbanden ----------
+\draw[link] (alg.east |- rat.center) -- node[linktekst, above=3pt]{teller \&\\ noemer} (rat.west |- rat.center);
+\draw[link] ($(kgon.north)+(-2.2,0)$) -- node[linktekst, right=4pt]{oneven machten:\\ substitutie} ($(alg.south)+(-2.2,0)$);
+\draw[link] ($(gon.east)+(0,2.2)$) -- node[linktekst, pos=0.45]{$t=\tan x$, t-formules:\\ herleiden tot een\\ rationale functie} (rat.south west);
+\draw[link] (irr.west |- irr.center) -- node[linktekst, above=3pt]{geeft een\\ gonio-integraal} (gon.east |- irr.center);
+\draw[link, dashed] (rat.south) -- node[linktekst, right=4pt]{kwadraat afsplitsen\\ ook bij wortels} (kirr.north -| rat.south);
+
+\end{tikzpicture}
+
+\end{document}

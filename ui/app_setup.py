@@ -18,6 +18,7 @@ from typing import Any
 
 import streamlit as st
 
+from model.methods import MethodGuideBook
 from service import AccountService, QuizService
 from storage import StorageFactory, choose_factory
 
@@ -65,3 +66,9 @@ def build_service() -> QuizService:
 def build_accounts() -> AccountService:
     """Eén AccountService voor de hele server (zo telt het slot op foute pincodes voor iedereen)."""
     return AccountService(storage().teachers())
+
+
+@st.cache_resource(show_spinner=False)
+def build_method_guides() -> MethodGuideBook:
+    """De uitleg en uitgewerkte voorbeelden voor de hulppagina (data/method_help.json)."""
+    return MethodGuideBook.load(DATA / "method_help.json")

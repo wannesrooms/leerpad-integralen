@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from ui.app_setup import build_accounts, build_service, storage
+from ui.app_setup import build_accounts, build_method_guides, build_service, storage
 from ui.help_view import MethodsHelpView
 from ui.student_controller import StudentController
 from ui.student_view import StudentView
@@ -38,4 +38,4 @@ def teacher_page() -> None:
 def help_page() -> None:
     st.set_page_config(page_title="Methoden", page_icon="📘", layout="centered")
     apply_theme()
-    MethodsHelpView(build_service()).render()
+    MethodsHelpView(build_service().catalog(), build_method_guides()).render()

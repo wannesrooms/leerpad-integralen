@@ -86,3 +86,21 @@ def test_manual_download_on_login_screen():
     at.run()
     assert not at.exception
     assert any(w.proto.label.startswith("📄 Handleiding") for w in at.get("download_button"))
+
+
+def test_lower_score_shows_a_feedback_field():
+    """Stap 10: een methode onder 100% zetten gaf online een NameError (SLOWER_FEEDBACK)."""
+    at = teacher_page("voor-leraren")
+    by_label(at.text_input, "Naam (zien de andere leraren)").set_value("Testleraar Bo")
+    by_label(at.text_input, "Kies een pincode (minstens 4 tekens)").set_value("1234")
+    by_label(at.text_input, "Pincode nog eens").set_value("1234")
+    by_label(at.button, "Registreren").click().run()
+    by_label(at.text_input, "Functie onder het integraalteken (LaTeX)").set_value(r"x e^{x}").run()
+    by_label(at.multiselect, "Aanvaarde methoden").select("partiele-integratie").select("herschrijven").run()
+    assert not at.exception
+    slider = next(s for s in at.slider if s.label.startswith("Score voor") and "Herschrijven" in s.label)
+    slider.set_value(60).run()
+    assert not at.exception
+    field = next(t for t in at.text_input if t.label.startswith("Feedback als de leerling"))
+    assert field.value == "Dit werkt ook, maar er is een snellere methode."
+    assert any(w.proto.label.startswith("📄 Handleiding") for w in at.sidebar.get("download_button"))
