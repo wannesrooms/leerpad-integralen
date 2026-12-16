@@ -10995,7 +10995,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "pfb-kw-x4-min-16",
@@ -11034,7 +11035,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "pfb-kw-herhaald-x2",
@@ -11069,7 +11071,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "pfb-kw-sin",
@@ -11114,12 +11117,13 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "pfb-ex-twee-factoren",
       "integral": "\\int \\frac{e^x}{(e^x+1)(e^x+2)}\\,dx",
-      "difficulty": 4,
+      "difficulty": 5,
       "skill": "full_solution",
       "target_methods": [
         "substitutie-afgeleide"
@@ -11159,7 +11163,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-afg-macht-kwadratisch",
@@ -11202,7 +11207,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-lin-5-min-2x",
@@ -11241,7 +11247,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-lin-wortel-4x-min-1",
@@ -11259,6 +11266,15 @@
           "accepted": [
             {
               "method": "lineaire-substitutie",
+              "quality": 1.0
+            },
+            {
+              "method": "t-is-wortel",
+              "quality": 0.8,
+              "feedback": "Dit kan zeker en is niet veel rekenwerk, maar het kan toch nog sneller met een lineaire substitutie."
+            },
+            {
+              "method": "t-is-radicand",
               "quality": 1.0
             }
           ],
@@ -11280,7 +11296,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-afg-x3-derdemachtswortel",
@@ -11298,6 +11315,10 @@
           "accepted": [
             {
               "method": "substitutie-afgeleide",
+              "quality": 1.0
+            },
+            {
+              "method": "t-is-radicand",
               "quality": 1.0
             }
           ],
@@ -11323,12 +11344,13 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-afg-cos-ln",
       "integral": "\\int \\frac{\\cos(\\ln x)}{x}\\,dx",
-      "difficulty": 2,
+      "difficulty": 3,
       "skill": "full_solution",
       "target_methods": [
         "substitutie-afgeleide"
@@ -11366,7 +11388,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-afg-x-2-tot-x2",
@@ -11405,7 +11428,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-afg-x-ln-x",
@@ -11448,7 +11472,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-afg-cos2x-e-macht",
@@ -11487,7 +11512,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-bep-x-sin-x2",
@@ -11527,7 +11553,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-radicand-x-wortel-3-min-x",
@@ -11545,6 +11572,10 @@
           "accepted": [
             {
               "method": "t-is-radicand",
+              "quality": 1.0
+            },
+            {
+              "method": "lineaire-substitutie",
               "quality": 1.0
             },
             {
@@ -11575,7 +11606,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-herschrijven-x-plus-4-over-3x-plus-1",
@@ -11620,7 +11652,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-deling-x2-plus-1-over-x-min-1",
@@ -11663,7 +11696,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "lineariteit-4-min-5ex",
@@ -11686,7 +11720,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-exp-macht",
@@ -11725,7 +11760,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-exp-drie-factoren",
@@ -11743,13 +11779,9 @@
           "prompt": "Welke methode is hier het meest geschikt?",
           "accepted": [
             {
-              "method": "t-is-radicand",
+              "method": "substitutie-afgeleide",
               "quality": 1.0,
               "feedback": "Juist: met $t = 1 + e^x$ is $3 - e^x = 4 - t$."
-            },
-            {
-              "method": "substitutie-afgeleide",
-              "quality": 1.0
             },
             {
               "method": "herschrijven",
@@ -11759,7 +11791,7 @@
           ],
           "hints": [
             {
-              "text": "Stel t gelijk aan de uitdrukking onder de wortel als de rest van de integrand zich makkelijk in t laat schrijven, bv. x · √(x + 1) (dan is x = t - 1) of x · √(x² + 1) (dan is dt = 2x dx).",
+              "text": "Stel t gelijk aan de uitdrukking onder de macht als de rest van de integrand zich makkelijk in t laat schrijven, bv. x · √(x + 1) (dan is x = t - 1) of x · √(x² + 1) (dan is dt = 2x dx).",
               "penalty": 0.2
             }
           ]
@@ -11775,7 +11807,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-exp-min-x",
@@ -11792,14 +11825,9 @@
           "prompt": "Welke methode is hier het meest geschikt?",
           "accepted": [
             {
-              "method": "t-is-radicand",
+              "method": "substitutie-afgeleide",
               "quality": 1.0,
               "feedback": "Juist: met $t = 1 + 2e^{-x}$ is $e^{-x} = \\frac{t-1}{2}$."
-            },
-            {
-              "method": "substitutie-afgeleide",
-              "quality": 0.8,
-              "feedback": "Goed begin, maar er blijft een factor $e^{-x}$ over die je in $t$ moet schrijven."
             }
           ],
           "hints": [
@@ -11808,7 +11836,7 @@
               "penalty": 0.1
             },
             {
-              "text": "Stel t gelijk aan de uitdrukking onder de wortel als de rest van de integrand zich makkelijk in t laat schrijven, bv. x · √(x + 1) (dan is x = t - 1) of x · √(x² + 1) (dan is dt = 2x dx).",
+              "text": "Stel t gelijk aan de uitdrukking onder de macht als de rest van de integrand zich makkelijk in t laat schrijven, bv. x · √(x + 1) (dan is x = t - 1) of x · √(x² + 1) (dan is dt = 2x dx).",
               "penalty": 0.2
             }
           ]
@@ -11824,7 +11852,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-exp-wortel-kwadratisch",
@@ -11867,7 +11896,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-bep-exp",
@@ -11891,7 +11921,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-exp-bgtan",
@@ -11934,7 +11965,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-som-exp-breuken",
@@ -11978,7 +12010,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-pi-wortel-ln",
@@ -12021,7 +12054,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-pi-x-sin-2x",
@@ -12060,7 +12094,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-pi1-bgsin-halve",
@@ -12099,7 +12134,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-pi-x2-e-min-x",
@@ -12138,7 +12174,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-pi-x2-ln-3x",
@@ -12177,7 +12214,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-pi1-ln-derde",
@@ -12221,7 +12259,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-pi-ln2-over-x2",
@@ -12260,7 +12299,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-pi-x3-sin-x2",
@@ -12306,7 +12346,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-radicand-x7",
@@ -12351,7 +12392,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-pi-ex-breuk",
@@ -12389,7 +12431,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-dpi-e2x-cos",
@@ -12428,12 +12471,13 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-gon-tan-3x",
       "integral": "\\int \\tan(3x)\\,dx",
-      "difficulty": 3,
+      "difficulty": 2,
       "skill": "full_solution",
       "target_methods": [
         "substitutie-afgeleide"
@@ -12479,7 +12523,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-gon-sin-over-cos2",
@@ -12518,7 +12563,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-gon-tan-vierde",
@@ -12564,7 +12610,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-gon-macht-sin-plus-cos",
@@ -12607,7 +12654,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-gon-sin-e-macht",
@@ -12646,7 +12694,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-gon-cos-van-cos",
@@ -12685,7 +12734,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-gon-ln-cos",
@@ -12728,7 +12778,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-gon-wortel-1-over-cos",
@@ -12746,6 +12797,10 @@
           "accepted": [
             {
               "method": "substitutie-afgeleide",
+              "quality": 1.0
+            },
+            {
+              "method": "t-is-radicand",
               "quality": 1.0
             }
           ],
@@ -12771,7 +12826,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-gon-sin-cos-e-sin",
@@ -12816,7 +12872,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-gon-tan-macht",
@@ -12861,7 +12918,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-gon-carnot-of-subst",
@@ -12913,7 +12971,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-afg-bgtan-ln",
@@ -12956,7 +13015,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-som-x2-en-sin",
@@ -13000,7 +13060,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-som-ln-en-cot",
@@ -13023,7 +13084,13 @@
             },
             {
               "method": "substitutie-afgeleide",
-              "quality": 1.0
+              "quality": 1.0,
+              "feedback": "Klopt voor de eerste integraal."
+            },
+            {
+              "method": "t-is-tan-x",
+              "quality": 1.0,
+              "feedback": "Klopt voor de tweede integraal."
             }
           ],
           "hints": [
@@ -13044,7 +13111,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-pb-x-plus-7",
@@ -13087,7 +13155,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-pb-deling-x4",
@@ -13131,7 +13200,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-pb-drie-factoren",
@@ -13174,7 +13244,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-pb-deling-dan-herhaald",
@@ -13212,7 +13283,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     },
     {
       "id": "d4-tw-zesdemachtswortel",
@@ -13248,7 +13320,8 @@
             }
           ]
         }
-      ]
+      ],
+      "status": "goedgekeurd"
     }
   ]
 }
